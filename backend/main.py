@@ -1,0 +1,221 @@
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from typing import List
+from datetime import datetime, timedelta
+from urllib.parse import urlparse
+from pydantic import BaseModel
+
+from database import get_db, init_db
+from models import Tab
+
+# Initialize FastAPI app
+app = FastAPI(title="TabNote API", version="1.0.0")
+
+# Enable CORS for Chrome extension
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Request/Response Pydantic models
+class TabCreate(BaseModel):
+    tab_id: str
+    url: str
+    title: str = None
+    reason: str
+
+class TabUpdate(BaseModel):
+    reason: str = None
+    status: str = None
+    remind_at: str = None
+
+class TabResponse(BaseModel):
+    id: int
+    tab_id: str
+    url: str
+    title: str = None
+    reason: str
+    opened_at: str = None
+    remind_at: str = None
+    status: str
+    closed_at: str = None
+    domain: str = None
+    tags: str = None
+
+# Initialize database on startup
+@app.on_event("startup")
+def on_startup():
+    init_db()
+
+# Health check endpoint
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "message": "TabNote API is running"}
+
+@app.get("/")
+def root():
+    return {
+        "message": "TabNote API is running",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/health"
+    }
+
+# ==================== TAB ENDPOINTS ====================
+
+@app.post("/api/tabs", response_model=dict)
+def create_tab(tab: TabCreate, db: Session = Depends(get_db)):
+    """Create a new tab entry"""
+    try:
+        # Extract domain from URL
+        domain = urlparse(tab.url).netloc if tab.url else None
+        
+        # Check if tab already exists
+        existing = db.query(Tab).filter(Tab.tab_id == tab.tab_id).first()
+        if existing:
+            # Update existing tab
+            existing.url = tab.url
+            existing.title = tab.title
+            existing.reason = tab.reason
+            existing.domain = domain
+            existing.status = 'active'
+            db.commit()
+            db.refresh(existing)
+            return existing.to_dict()
+        
+        # Create new tab
+        db_tab = Tab(
+            tab_id=tab.tab_id,
+            url=tab.url,
+            title=tab.title,
+            reason=tab.reason,
+            domain=domain,
+            status='active'
+        )
+        db.add(db_tab)
+        db.commit()
+        db.refresh(db_tab)
+        return db_tab.to_dict()
+    except Exception as e:
+        print(f"Error creating tab: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/tabs")
+def get_tabs(status: str = "active", db: Session = Depends(get_db)):
+    """Get all tabs with given status"""
+    tabs = db.query(Tab).filter(Tab.status == status).order_by(Tab.opened_at.desc()).all()
+    return [tab.to_dict() for tab in tabs]
+
+@app.get("/api/tabs/{tab_id}")
+def get_tab(tab_id: str, db: Session = Depends(get_db)):
+    """Get specific tab by tab_id"""
+    tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
+    if not tab:
+        raise HTTPException(status_code=404, detail="Tab not found")
+    return tab.to_dict()
+
+@app.put("/api/tabs/{tab_id}")
+def update_tab(tab_id: str, update: TabUpdate, db: Session = Depends(get_db)):
+    """Update a tab's information"""
+    tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
+    if not tab:
+        raise HTTPException(status_code=404, detail="Tab not found")
+    
+    if update.reason is not None:
+        tab.reason = update.reason
+    if update.status is not None:
+        tab.status = update.status
+        if update.status == 'archived':
+            tab.closed_at = datetime.utcnow()
+    if update.remind_at is not None:
+        tab.remind_at = datetime.fromisoformat(update.remind_at)
+    
+    db.commit()
+    db.refresh(tab)
+    return tab.to_dict()
+
+@app.delete("/api/tabs/{tab_id}")
+def delete_tab(tab_id: str, archive: bool = True, db: Session = Depends(get_db)):
+    """Delete or archive a tab"""
+    tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
+    if not tab:
+        raise HTTPException(status_code=404, detail="Tab not found")
+    
+    if archive:
+        tab.status = 'archived'
+        tab.closed_at = datetime.utcnow()
+        db.commit()
+        db.refresh(tab)
+        return tab.to_dict()
+    else:
+        db.delete(tab)
+        db.commit()
+        return {"message": "Tab deleted"}
+
+# ==================== GRAVEYARD ENDPOINTS ====================
+
+@app.get("/api/graveyard")
+def get_graveyard(db: Session = Depends(get_db)):
+    """Get all archived tabs"""
+    tabs = db.query(Tab).filter(Tab.status == "archived").order_by(Tab.closed_at.desc()).all()
+    return [tab.to_dict() for tab in tabs]
+
+@app.post("/api/graveyard/restore/{tab_id}")
+def restore_tab(tab_id: str, db: Session = Depends(get_db)):
+    """Restore an archived tab"""
+    tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
+    if not tab:
+        raise HTTPException(status_code=404, detail="Tab not found")
+    
+    tab.status = 'active'
+    tab.opened_at = datetime.utcnow()
+    tab.closed_at = None
+    db.commit()
+    db.refresh(tab)
+    return tab.to_dict()
+
+@app.delete("/api/graveyard/{tab_id}")
+def delete_from_graveyard(tab_id: str, db: Session = Depends(get_db)):
+    """Permanently delete a tab from graveyard"""
+    tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
+    if not tab:
+        raise HTTPException(status_code=404, detail="Tab not found")
+    
+    db.delete(tab)
+    db.commit()
+    return {"message": "Tab deleted permanently"}
+
+# ==================== REMINDER ENDPOINTS ====================
+
+@app.get("/api/reminders/due")
+def get_due_reminders(db: Session = Depends(get_db)):
+    """Get tabs that are due for reminders (older than 2 days)"""
+    now = datetime.utcnow()
+    two_days_ago = now - timedelta(days=2)
+    
+    tabs = db.query(Tab).filter(
+        Tab.status == "active",
+        Tab.opened_at <= two_days_ago
+    ).all()
+    
+    return [tab.to_dict() for tab in tabs]
+
+@app.post("/api/reminders/snooze/{tab_id}")
+def snooze_reminder(tab_id: str, hours: int = 24, db: Session = Depends(get_db)):
+    """Snooze a reminder for the specified hours"""
+    tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
+    if not tab:
+        raise HTTPException(status_code=404, detail="Tab not found")
+    
+    tab.remind_at = datetime.utcnow() + timedelta(hours=hours)
+    db.commit()
+    db.refresh(tab)
+    return tab.to_dict()
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
