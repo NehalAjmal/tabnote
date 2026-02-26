@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TabNote Graveyard - Archived Tabs</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #333;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-refresh {
+      background: #3498db;
+      color: white;
+    }
+
+    .btn-refresh:hover {
+      background: #2980b9;
+    }
+
+    .btn-dashboard {
+      background: #95a5a6;
+      color: white;
+    }
+
+    .btn-dashboard:hover {
+      background: #7f8c8d;
+    }
+
+    .search-box {
+      margin-bottom: 20px;
+    }
+
+    #search {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    #search:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .tab-card {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      border-left: 4px solid #95a5a6;
+      opacity: 0.9;
+    }
+
+    .tab-card:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+      opacity: 1;
+    }
+
+    .tab-url {
+      font-size: 12px;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+      word-break: break-all;
+      display: block;
+    }
+
+    .tab-reason {
+      font-size: 14px;
+      color: #333;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      min-height: 40px;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 4px;
+      border-left: 3px solid #95a5a6;
+    }
+
+    .tab-time {
+      font-size: 11px;
+      color: #bdc3c7;
+      margin-bottom: 12px;
+    }
+
+    .tab-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-actions button {
+      flex: 1;
+      padding: 8px;
+      font-size: 12px;
+      background: #ecf0f1;
+      color: #667eea;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    .tab-actions button:hover {
+      background: #bdc3c7;
+      color: #333;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #7f8c8d;
+    }
+
+    .empty-state h2 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .tab-count {
+      background: #95a5a6;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #7f8c8d;
+    }
+
+    .restored-badge {
+      background: #27ae60;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🪦 Tab Graveyard <span class="tab-count" id="tabCount">0</span></h1>
+      <div class="header-actions">
+        <button class="btn-refresh" id="refresh">🔄 Refresh</button>
+        <button class="btn-dashboard" id="dashboard">📋 All Tabs</button>
+      </div>
+    </header>
+
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="search" 
+        placeholder="Search archived tabs by reason or URL..."
+      >
+    </div>
+
+    <div id="loading" class="loading">Loading graveyard...</div>
+    <div class="tabs-grid" id="tabsGrid"></div>
+  </div>
+
+  <script src="graveyard.js"></script>
+</body>
+</html>
