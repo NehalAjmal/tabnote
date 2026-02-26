@@ -30,7 +30,7 @@ chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
       // Save to local storage archive
       chrome.storage.local.set({ 
         [tabId.toString()]: tabData,
-        'archive_' + tabId.toString(): tabData 
+        ['archive_' + tabId.toString()]: tabData
       });
       
       // Try to sync with backend if available
