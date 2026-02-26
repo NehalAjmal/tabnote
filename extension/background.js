@@ -28,10 +28,10 @@ chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
       tabData.closed_at = new Date().toISOString();
       
       // Save to local storage archive
-      chrome.storage.local.set({ 
-        [tabId.toString()]: tabData,
-        ['archive_' + tabId.toString()]: tabData
-      });
+      const archiveObj = {};
+      archiveObj[tabId.toString()] = tabData;
+      archiveObj['archive_' + tabId.toString()] = tabData;
+      chrome.storage.local.set(archiveObj);
       
       // Try to sync with backend if available
       callAPI(`/api/tabs/${tabId}?archive=true`, 'DELETE').catch(err => {
