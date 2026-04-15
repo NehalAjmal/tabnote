@@ -2,8 +2,8 @@ const API_URL = 'http://localhost:8000';
 
 let allArchivedTabs = [];
 
-// Load tabs when page loads
-document.addEventListener('DOMContentLoaded', loadGraveyard);
+// NOTE: loadGraveyard() is called by graveyard_lock.js after PIN unlock.
+// Do NOT auto-load on DOMContentLoaded — that would bypass the lock.
 
 // Refresh button
 document.getElementById('refresh').addEventListener('click', loadGraveyard);
@@ -86,6 +86,8 @@ function displayTabs(tabs) {
     const tabCard = createTabCard(tab);
     tabsGrid.appendChild(tabCard);
   });
+
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 function createTabCard(tab) {
@@ -96,12 +98,12 @@ function createTabCard(tab) {
   const domain = new URL(tab.url).hostname;
   
   card.innerHTML = `
-    <a href="${tab.url}" target="_blank" class="tab-url">🔗 ${domain}</a>
+    <a href="${tab.url}" target="_blank" class="tab-url"><i data-lucide="link"></i> ${domain}</a>
     <div class="tab-reason">${escapeHtml(tab.reason)}</div>
-    <div class="tab-time">⏱️ Closed ${closedAgo}</div>
+    <div class="tab-time"><i data-lucide="clock"></i> Closed ${closedAgo}</div>
     <div class="tab-actions">
-      <button class="restore-tab" data-tab-id="${tab.tab_id}">♻️ Restore</button>
-      <button class="delete-tab" data-tab-id="${tab.tab_id}">🗑️ Delete</button>
+      <button class="restore-tab" data-tab-id="${tab.tab_id}"><i data-lucide="undo-2"></i> Restore</button>
+      <button class="delete-tab" data-tab-id="${tab.tab_id}"><i data-lucide="trash-2"></i> Delete</button>
     </div>
   `;
   
@@ -213,10 +215,11 @@ function displayEmptyState() {
   
   tabsGrid.innerHTML = `
     <div class="empty-state" style="grid-column: 1 / -1;">
-      <h2>🪦 Graveyard Empty</h2>
+      <h2><i data-lucide="wind" style="width:2em;height:2em;display:block;margin:0 auto 12px;"></i> Graveyard Empty</h2>
       <p>Your closed tabs will appear here with their context</p>
     </div>
   `;
   
   document.getElementById('tabCount').textContent = '0';
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
