@@ -91,28 +91,59 @@ function createTabCard(tab) {
   card.className = 'tab-card';
   
   const timeAgo = getTimeAgo(new Date(tab.opened_at));
-  const domain = new URL(tab.url).hostname;
+  let domain;
+  try {
+    domain = new URL(tab.url).hostname;
+  } catch {
+    domain = tab.url;
+  }
   
   card.innerHTML = `
-    <a href="${tab.url}" target="_blank" class="tab-url">🔗 ${domain}</a>
-    <div class="tab-reason">${escapeHtml(tab.reason)}</div>
-    <div class="tab-time">⏱️ Opened ${timeAgo}</div>
+    <a href="${tab.url}" target="_blank" class="tab-url"><i data-lucide="link"></i> ${domain}</a>
+    <div class="tab-reason" id="reason-text-${tab.tab_id}">${escapeHtml(tab.reason)}</div>
+    <div class="edit-reason-form" id="edit-form-${tab.tab_id}">
+      <textarea id="edit-input-${tab.tab_id}" rows="2">${escapeHtml(tab.reason)}</textarea>
+      <div class="edit-actions">
+        <button class="btn-save-reason save-reason" data-tab-id="${tab.tab_id}"><i data-lucide="check"></i> Save</button>
+        <button class="btn-cancel-reason cancel-reason" data-tab-id="${tab.tab_id}"><i data-lucide="x"></i> Cancel</button>
+      </div>
+    </div>
+    <div class="tab-time"><i data-lucide="clock"></i> Opened ${timeAgo}</div>
     <div class="tab-actions">
-      <button class="open-tab" data-tab-id="${tab.tab_id}">📂 Open</button>
-      <button class="archive-tab" data-tab-id="${tab.tab_id}">📦 Archive</button>
+      <button class="open-tab" data-tab-id="${tab.tab_id}"><i data-lucide="external-link"></i> Open</button>
+      <button class="edit-reason-btn" data-tab-id="${tab.tab_id}"><i data-lucide="pen-tool"></i> Edit</button>
+      <button class="archive-tab" data-tab-id="${tab.tab_id}"><i data-lucide="archive"></i> Archive</button>
     </div>
   `;
   
-  // Open tab button
   card.querySelector('.open-tab').addEventListener('click', () => {
-    if (tab.url) {
-      chrome.tabs.create({ url: tab.url });
-    }
+    if (tab.url) chrome.tabs.create({ url: tab.url });
   });
   
-  // Archive button
   card.querySelector('.archive-tab').addEventListener('click', () => {
     archiveTab(tab.tab_id);
+  });
+
+  card.querySelector('.edit-reason-btn').addEventListener('click', () => {
+    document.getElementById(`reason-text-${tab.tab_id}`).style.display = 'none';
+    const form = document.getElementById(`edit-form-${tab.tab_id}`);
+    form.style.display = 'block';
+    document.getElementById(`edit-input-${tab.tab_id}`).focus();
+  });
+
+  card.querySelector('.save-reason').addEventListener('click', async () => {
+    const newReason = document.getElementById(`edit-input-${tab.tab_id}`).value.trim();
+    if (!newReason) return;
+    await editReason(tab.tab_id, newReason);
+    document.getElementById(`reason-text-${tab.tab_id}`).textContent = newReason;
+    document.getElementById(`reason-text-${tab.tab_id}`).style.display = 'block';
+    document.getElementById(`edit-form-${tab.tab_id}`).style.display = 'none';
+  });
+
+  card.querySelector('.cancel-reason').addEventListener('click', () => {
+    document.getElementById(`reason-text-${tab.tab_id}`).style.display = 'block';
+    document.getElementById(`edit-form-${tab.tab_id}`).style.display = 'none';
+    document.getElementById(`edit-input-${tab.tab_id}`).value = tab.reason;
   });
   
   return card;
@@ -134,6 +165,29 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+async function editReason(tabId, newReason) {
+  try {
+    await fetch(`${API_URL}/api/tabs/${tabId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: newReason })
+    });
+    // Update local storage too
+    chrome.storage.local.get([tabId], (result) => {
+      if (result[tabId]) {
+        chrome.storage.local.set({ [tabId]: { ...result[tabId], reason: newReason } });
+      }
+    });
+  } catch (error) {
+    console.log('Backend unavailable, updated locally only');
+    chrome.storage.local.get([tabId], (result) => {
+      if (result[tabId]) {
+        chrome.storage.local.set({ [tabId]: { ...result[tabId], reason: newReason } });
+      }
+    });
+  }
 }
 
 async function archiveTab(tabId) {

@@ -3,7 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <title>TabNote Dashboard - All Tabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-paper: #fdfbf7;
+      --bg-card: #ffffff;
+      --text-ink: #2c241b;
+      --text-faded: #6d665e;
+      --accent-sage: #8da399;
+      --accent-rose: #c0848a;
+      --border-sepia: #e6dfd1;
+      --shadow-paper: 0 4px 12px rgba(139, 115, 85, 0.08);
+      --font-serif: 'Playfair Display', serif;
+      --font-mono: 'Courier Prime', monospace;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -11,197 +27,282 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      background: #f5f7fa;
-      color: #333;
-      padding: 20px;
+      font-family: var(--font-serif);
+      background-color: var(--bg-paper);
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      color: var(--text-ink);
+      padding: 30px;
     }
 
     .container {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
     header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
+      align-items: flex-end;
+      margin-bottom: 40px;
       padding-bottom: 20px;
-      border-bottom: 2px solid #e0e0e0;
+      border-bottom: 2px solid var(--text-ink);
     }
 
     h1 {
-      font-size: 28px;
-      color: #333;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-ink);
+    }
+
+    .tab-count {
+      background: var(--text-ink);
+      color: var(--bg-paper);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 400;
+      font-family: var(--font-mono);
+      vertical-align: middle;
+      margin-left: 8px;
     }
 
     .header-actions {
       display: flex;
-      gap: 10px;
+      gap: 12px;
     }
 
     button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 6px;
+      padding: 10px 18px;
+      border: 1px solid var(--text-ink);
+      background: transparent;
+      border-radius: 4px;
       cursor: pointer;
       font-size: 14px;
-      font-weight: 600;
-      transition: all 0.3s;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-ink);
+      transition: all 0.2s ease;
+      box-shadow: 2px 2px 0px var(--text-ink);
+    }
+
+    button:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--text-ink);
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--text-ink);
     }
 
     .btn-refresh {
-      background: #3498db;
-      color: white;
-    }
-
-    .btn-refresh:hover {
-      background: #2980b9;
+      background: var(--bg-card);
     }
 
     .btn-graveyard {
-      background: #95a5a6;
-      color: white;
-    }
-
-    .btn-graveyard:hover {
-      background: #7f8c8d;
+      background: var(--border-sepia);
     }
 
     .search-box {
-      margin-bottom: 20px;
+      margin-bottom: 30px;
     }
 
     #search {
       width: 100%;
-      padding: 12px;
-      border: 2px solid #ddd;
-      border-radius: 6px;
-      font-size: 14px;
+      padding: 14px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px dashed var(--border-sepia);
+      font-size: 18px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--text-ink);
       transition: border-color 0.3s;
+    }
+
+    #search::placeholder {
+      color: var(--text-faded);
+      opacity: 0.7;
     }
 
     #search:focus {
       outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      border-bottom-color: var(--text-ink);
     }
 
     .tabs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
     }
 
     .tab-card {
-      background: white;
-      border-radius: 8px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      transition: all 0.3s;
-      border-left: 4px solid #667eea;
+      background: var(--bg-card);
+      border: 1px solid var(--border-sepia);
+      padding: 20px;
+      box-shadow: var(--shadow-paper);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .tab-card::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 16px;
+      width: 40px;
+      height: 4px;
+      background: var(--accent-rose);
+      opacity: 0.8;
     }
 
     .tab-card:hover {
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 8px 24px rgba(139, 115, 85, 0.12);
       transform: translateY(-2px);
+      border-color: #d5cebz;
     }
 
     .tab-url {
+      font-family: var(--font-mono);
       font-size: 12px;
-      color: #7f8c8d;
-      margin-bottom: 10px;
-      word-break: break-all;
+      color: var(--accent-sage);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      margin-bottom: 12px;
       display: block;
+      word-break: break-all;
     }
 
     .tab-reason {
-      font-size: 14px;
-      color: #333;
-      line-height: 1.5;
-      margin-bottom: 12px;
-      min-height: 40px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--text-ink);
+      line-height: 1.6;
+      margin-bottom: 16px;
+      min-height: 48px;
+    }
+
+    .edit-reason-form {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .edit-reason-form textarea {
+      width: 100%;
       padding: 10px;
-      background: #f9f9f9;
-      border-radius: 4px;
-      border-left: 3px solid #667eea;
+      background: var(--bg-paper);
+      border: 1px dashed var(--text-ink);
+      font-size: 14px;
+      font-family: var(--font-mono);
+      color: var(--text-ink);
+      resize: vertical;
+      outline: none;
+      line-height: 1.5;
+    }
+
+    .edit-reason-form .edit-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-save-reason, .btn-cancel-reason {
+      padding: 6px 12px;
+      font-size: 12px;
+      box-shadow: 1px 1px 0px var(--text-ink);
+    }
+    
+    .btn-save-reason {
+      background: var(--accent-sage);
+    }
+
+    .btn-cancel-reason {
+      background: var(--border-sepia);
     }
 
     .tab-time {
-      font-size: 11px;
-      color: #bdc3c7;
-      margin-bottom: 12px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--text-faded);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-sepia);
+      padding-bottom: 12px;
     }
 
     .tab-actions {
       display: flex;
-      gap: 8px;
+      gap: 12px;
     }
 
     .tab-actions button {
       flex: 1;
       padding: 8px;
       font-size: 12px;
-      background: #ecf0f1;
-      color: #667eea;
-      border-radius: 4px;
-      transition: all 0.3s;
+      border: 1px solid var(--border-sepia);
+      box-shadow: none;
+      border-radius: 2px;
     }
 
     .tab-actions button:hover {
-      background: #bdc3c7;
-      color: #333;
+      background: #fdfbf7;
+      border-color: var(--text-ink);
+      transform: none;
     }
 
     .empty-state {
       text-align: center;
-      padding: 60px 20px;
-      color: #7f8c8d;
+      padding: 80px 20px;
+      color: var(--text-faded);
+      font-family: var(--font-serif);
     }
 
     .empty-state h2 {
-      font-size: 24px;
-      margin-bottom: 10px;
+      font-size: 28px;
+      font-weight: 400;
+      font-style: italic;
+      margin-bottom: 12px;
+      color: var(--text-ink);
     }
 
     .empty-state p {
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    .tab-count {
-      background: #667eea;
-      color: white;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 16px;
     }
 
     .loading {
       text-align: center;
-      padding: 40px;
-      color: #7f8c8d;
+      padding: 60px;
+      font-family: var(--font-mono);
+      color: var(--text-faded);
     }
 
     .error {
-      background: #ffebee;
-      color: #c62828;
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-      border-left: 4px solid #c62828;
+      background: var(--bg-card);
+      color: var(--accent-rose);
+      padding: 16px;
+      border: 1px dashed var(--accent-rose);
+      margin-bottom: 24px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+  </style>
+  <style>
+    .lucide {
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.125em;
+      margin-right: 4px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>📋 Your Tabs <span class="tab-count" id="tabCount">0</span></h1>
+      <h1><img src="icons/icon48.png" style="width: 36px; height: 36px; vertical-align: bottom; filter: drop-shadow(2px 2px 0px rgba(44,36,27,0.3)); margin-right: 8px;"> Your Tabs <span class="tab-count" id="tabCount">0</span></h1>
       <div class="header-actions">
-        <button class="btn-refresh" id="refresh">🔄 Refresh</button>
-        <button class="btn-graveyard" id="graveyard">🪦 Graveyard</button>
+        <button class="btn-refresh" id="refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
+        <button class="btn-graveyard" id="graveyard"><i data-lucide="archive"></i> Graveyard</button>
       </div>
     </header>
 
@@ -218,6 +319,8 @@
     <div class="tabs-grid" id="tabsGrid"></div>
   </div>
 
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="dashboard.js"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>

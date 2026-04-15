@@ -24,8 +24,9 @@ function saveReason() {
   const statusDiv = document.getElementById('status');
   
   if (!reason) {
-    statusDiv.textContent = '❌ Please enter a reason';
-    statusDiv.style.color = '#e74c3c';
+    statusDiv.innerHTML = '<i data-lucide="alert-circle"></i> Please enter a reason';
+    statusDiv.style.color = 'var(--accent-rose)';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
     return;
   }
 
@@ -43,7 +44,8 @@ function saveReason() {
       }
     }, (response) => {
       if (response && response.success) {
-        statusDiv.innerHTML = '<span class="success-message">✅ Reason saved!</span>';
+        statusDiv.innerHTML = '<span class="success-message"><i data-lucide="check-circle-2"></i> Reason saved!</span>';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
         document.getElementById('reason').value = '';
         
         // Close popup after 1.5 seconds
@@ -51,8 +53,9 @@ function saveReason() {
           window.close();
         }, 1500);
       } else {
-        statusDiv.textContent = '❌ Error saving reason';
-        statusDiv.style.color = '#e74c3c';
+        statusDiv.innerHTML = '<i data-lucide="x-circle"></i> Error saving reason';
+        statusDiv.style.color = 'var(--accent-rose)';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
       }
     });
   });
