@@ -5,9 +5,15 @@ from typing import List
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 from pydantic import BaseModel
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from database import get_db, init_db
 from models import Tab
+
+# The Gemini Client will be initialized per-request to grab dynamic env vars
 
 # Initialize FastAPI app
 app = FastAPI(title="TabNote API", version="1.0.0")
@@ -28,10 +34,19 @@ class TabCreate(BaseModel):
     title: str = None
     reason: str
 
+class AutoTabCreate(BaseModel):
+    tab_id: str
+    url: str
+    title: str = None
+    content_snippet: str
+
 class TabUpdate(BaseModel):
     reason: str = None
     status: str = None
     remind_at: str = None
+
+class SnoozeRequest(BaseModel):
+    hours: int = 24
 
 class TabResponse(BaseModel):
     id: int
@@ -102,6 +117,94 @@ def create_tab(tab: TabCreate, db: Session = Depends(get_db)):
         return db_tab.to_dict()
     except Exception as e:
         print(f"Error creating tab: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/tabs/auto", response_model=dict)
+def auto_create_tab(tab: AutoTabCreate, db: Session = Depends(get_db)):
+    """Automatically create a tab entry with an AI generated reason"""
+    try:
+        domain = urlparse(tab.url).netloc if tab.url else None
+        reason = "Auto-saved tab"
+        title = tab.title or ""
+        snippet = tab.content_snippet or ""
+        
+        try:
+            from google import genai
+            from google.genai import types
+            client = genai.Client()
+            
+            # Fetch last 10 tabs for user context
+            recent_tabs = db.query(Tab).order_by(Tab.opened_at.desc()).limit(10).all()
+            history_lines = []
+            for t in recent_tabs:
+                if t.url != tab.url:  # Exclude current tab
+                    history_lines.append(f"- {t.title or t.url}: {t.reason}")
+            history_context = "\n".join(history_lines) if history_lines else "No history yet."
+            
+            prompt = (
+                f"Your job: figure out WHY someone saved this browser tab — their intent, not just what the page is about.\n"
+                f"Answer: what action or goal does this person have for this tab?\n\n"
+                f"FORMAT: [action verb] + [specific thing]. Max 5 words. No punctuation.\n\n"
+                f"KEY RULE: Never just rephrase the title. Infer the PURPOSE.\n\n"
+                f"Examples (title -> reason):\n"
+                f"'Amazon Jobs - Data Scientist' -> apply for DS job\n"
+                f"'Careers at Colossal' -> check job openings\n"
+                f"'Air Jordan 4 Retro' -> buy these sneakers\n"
+                f"'How to fix CORS error - Stack Overflow' -> fix this bug\n"
+                f"'Python decorators explained' -> learn decorators\n"
+                f"'Best restaurants in Bangalore' -> plan dinner outing\n"
+                f"'Dune Part Two - Official Trailer' -> watch this later\n"
+                f"'OpenAI Sora release notes' -> read about Sora\n"
+                f"'GitHub - facebook/react' -> explore this repo\n"
+                f"'Flight Delhi to Mumbai' -> book this flight\n\n"
+                f"User's recent saved tabs (their browsing context):\n{history_context}\n\n"
+                f"Tab title: {title}\n"
+                f"Page content: {snippet[:800]}\n\n"
+                f"Output ONLY the reason. Nothing else."
+            )
+            
+            response = client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.35,
+                )
+            )
+            if response.text:
+                reason = response.text.strip().strip('"').strip("'").strip(".")
+            else:
+                reason = title[:60] if title else "Auto-saved tab"
+        except Exception as e:
+            print(f"Gemini API error during auto-save: {e}")
+            reason = title[:60] if title else "Auto-saved tab"
+        
+        # Check if tab already exists
+        existing = db.query(Tab).filter(Tab.tab_id == tab.tab_id).first()
+        if existing:
+            existing.url = tab.url
+            existing.title = tab.title
+            existing.reason = reason
+            existing.domain = domain
+            existing.status = 'active'
+            db.commit()
+            db.refresh(existing)
+            return existing.to_dict()
+            
+        # Create new tab
+        db_tab = Tab(
+            tab_id=tab.tab_id,
+            url=tab.url,
+            title=tab.title,
+            reason=reason,
+            domain=domain,
+            status='active'
+        )
+        db.add(db_tab)
+        db.commit()
+        db.refresh(db_tab)
+        return db_tab.to_dict()
+    except Exception as e:
+        print(f"Error auto creating tab: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/tabs")
@@ -205,13 +308,13 @@ def get_due_reminders(db: Session = Depends(get_db)):
     return [tab.to_dict() for tab in tabs]
 
 @app.post("/api/reminders/snooze/{tab_id}")
-def snooze_reminder(tab_id: str, hours: int = 24, db: Session = Depends(get_db)):
+def snooze_reminder(tab_id: str, request: SnoozeRequest, db: Session = Depends(get_db)):
     """Snooze a reminder for the specified hours"""
     tab = db.query(Tab).filter(Tab.tab_id == tab_id).first()
     if not tab:
         raise HTTPException(status_code=404, detail="Tab not found")
     
-    tab.remind_at = datetime.utcnow() + timedelta(hours=hours)
+    tab.remind_at = datetime.utcnow() + timedelta(hours=request.hours)
     db.commit()
     db.refresh(tab)
     return tab.to_dict()

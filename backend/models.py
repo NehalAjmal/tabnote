@@ -26,10 +26,10 @@ class Tab(Base):
             'url': self.url,
             'title': self.title,
             'reason': self.reason,
-            'opened_at': self.opened_at.isoformat() if self.opened_at else None,
-            'remind_at': self.remind_at.isoformat() if self.remind_at else None,
+            'opened_at': self.opened_at.isoformat() + 'Z' if self.opened_at else None,
+            'remind_at': self.remind_at.isoformat() + 'Z' if self.remind_at else None,
             'status': self.status,
-            'closed_at': self.closed_at.isoformat() if self.closed_at else None,
+            'closed_at': self.closed_at.isoformat() + 'Z' if self.closed_at else None,
             'domain': self.domain,
             'tags': self.tags
         }
