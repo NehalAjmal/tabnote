@@ -1,54 +1,56 @@
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
-
-/* TabNote Auto-Save Floating Button container */
+/* TabNote Floating Save Button */
 #tabnote-auto-save-container {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 2147483647; /* Maximum possible z-index */
-  font-family: inherit;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2147483647;
   pointer-events: auto;
 }
 
 #tabnote-auto-save-btn {
-  background: #2c241b;
-  color: #fdfbf7;
-  border: 2px solid #e6dfd1;
+  background: #18181b;
+  color: #fafafa;
+  border: 1px solid rgba(255,255,255,0.1);
   border-radius: 50px;
-  height: 48px;
-  padding: 0 16px;
+  height: 44px;
+  padding: 0 14px;
   cursor: pointer;
-  box-shadow: 0px 4px 12px rgba(44, 36, 27, 0.3);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 #tabnote-auto-save-btn:hover {
   transform: translateY(-2px) scale(1.05);
-  box-shadow: 0px 8px 20px rgba(44, 36, 27, 0.4);
-  background: #3b3a36;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(168,85,247,0.3);
+  background: #27272a;
 }
 
 #tabnote-auto-save-btn:active {
-  transform: translateY(0) scale(0.95);
-  box-shadow: 0px 2px 8px rgba(44, 36, 27, 0.3);
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 
 .tabnote-icon {
-  font-size: 18px;
   min-width: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
+.tabnote-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
 .tabnote-text {
-  font-family: "Courier Prime", "Courier New", monospace;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   max-width: 0;
   opacity: 0;
@@ -60,42 +62,36 @@
 #tabnote-auto-save-btn.tabnote-loading .tabnote-text,
 #tabnote-auto-save-btn.tabnote-success .tabnote-text,
 #tabnote-auto-save-btn.tabnote-error .tabnote-text {
-  max-width: 120px;
+  max-width: 100px;
   margin-left: 8px;
   opacity: 1;
 }
 
-/* Loading Spinner */
+/* Spinner */
 .tabnote-spinner {
   display: none;
   width: 14px;
   height: 14px;
-  border: 2px dashed #fdfbf7;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-top-color: #a855f7;
   border-radius: 50%;
-  animation: tabnote-spin 2s linear infinite;
+  animation: tabnote-spin 0.8s linear infinite;
   min-width: 14px;
 }
 
-@keyframes tabnote-spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes tabnote-spin { to { transform: rotate(360deg); } }
 
-/* Button States */
+/* States */
 #tabnote-auto-save-btn.tabnote-loading {
-  background: #6d665e;
-  border-color: #6d665e;
+  background: #27272a;
+  border-color: rgba(168,85,247,0.2);
 }
 
-#tabnote-auto-save-btn.tabnote-loading .tabnote-icon {
-  display: none !important;
-}
-
-#tabnote-auto-save-btn.tabnote-loading .tabnote-spinner {
-  display: block;
-}
+#tabnote-auto-save-btn.tabnote-loading .tabnote-icon { display: none !important; }
+#tabnote-auto-save-btn.tabnote-loading .tabnote-spinner { display: block; }
 
 #tabnote-auto-save-btn.tabnote-success {
-  background: #8da399;
-  border-color: #8da399;
-  color: #1a2520;
+  background: rgba(34,197,94,0.15);
+  border-color: rgba(34,197,94,0.3);
+  color: #22c55e;
 }

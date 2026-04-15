@@ -2,325 +2,336 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>TabNote Dashboard - All Tabs</title>
+  <title>TabNote</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-paper: #fdfbf7;
-      --bg-card: #ffffff;
-      --text-ink: #2c241b;
-      --text-faded: #6d665e;
-      --accent-sage: #8da399;
-      --accent-rose: #c0848a;
-      --border-sepia: #e6dfd1;
-      --shadow-paper: 0 4px 12px rgba(139, 115, 85, 0.08);
-      --font-serif: 'Playfair Display', serif;
-      --font-mono: 'Courier Prime', monospace;
+      --bg: #09090b;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.15);
+      --text: #fafafa;
+      --text-secondary: rgba(255,255,255,0.5);
+      --text-tertiary: rgba(255,255,255,0.3);
+      --accent: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-gradient: linear-gradient(135deg, #a855f7, #ec4899);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: var(--font-serif);
-      background-color: var(--bg-paper);
-      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-      color: var(--text-ink);
-      padding: 30px;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
+      padding: 48px 24px;
     }
 
+    /* ── Header ── */
     header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 40px;
-      padding-bottom: 20px;
-      border-bottom: 2px solid var(--text-ink);
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
     h1 {
-      font-size: 36px;
+      font-size: 28px;
       font-weight: 700;
       letter-spacing: -0.5px;
-      color: var(--text-ink);
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .tab-count {
-      background: var(--text-ink);
-      color: var(--bg-paper);
-      padding: 4px 12px;
-      border-radius: 4px;
-      font-size: 14px;
-      font-weight: 400;
-      font-family: var(--font-mono);
-      vertical-align: middle;
-      margin-left: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
     .header-actions {
       display: flex;
-      gap: 12px;
+      gap: 8px;
     }
 
-    button {
-      padding: 10px 18px;
-      border: 1px solid var(--text-ink);
-      background: transparent;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 14px;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--text-ink);
-      transition: all 0.2s ease;
-      box-shadow: 2px 2px 0px var(--text-ink);
-    }
-
-    button:hover {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0px var(--text-ink);
-    }
-
-    button:active {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px var(--text-ink);
-    }
-
-    .btn-refresh {
+    /* ── Buttons ── */
+    .btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
       background: var(--bg-card);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: var(--font);
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .btn-graveyard {
-      background: var(--border-sepia);
+    .btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      border-color: var(--border-hover);
     }
 
+    .btn-primary {
+      background: var(--accent-gradient);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+    }
+
+    .btn-danger:hover {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* ── Search ── */
     .search-box {
-      margin-bottom: 30px;
+      margin-bottom: 24px;
     }
 
     #search {
       width: 100%;
-      padding: 14px 0;
-      background: transparent;
-      border: none;
-      border-bottom: 2px dashed var(--border-sepia);
-      font-size: 18px;
-      font-family: var(--font-serif);
-      font-style: italic;
-      color: var(--text-ink);
-      transition: border-color 0.3s;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: var(--font);
+      color: var(--text);
+      transition: all 0.2s ease;
     }
 
     #search::placeholder {
-      color: var(--text-faded);
-      opacity: 0.7;
+      color: var(--text-tertiary);
     }
 
     #search:focus {
       outline: none;
-      border-bottom-color: var(--text-ink);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
     }
 
+    /* ── Grid ── */
     .tabs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
     }
 
+    /* ── Cards ── */
     .tab-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-sepia);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 20px;
-      box-shadow: var(--shadow-paper);
-      transition: all 0.3s ease;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
+      overflow: hidden;
     }
 
     .tab-card::before {
       content: '';
       position: absolute;
-      top: -1px;
-      left: 16px;
-      width: 40px;
-      height: 4px;
-      background: var(--accent-rose);
-      opacity: 0.8;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent-gradient);
+      opacity: 0;
+      transition: opacity 0.25s;
     }
 
     .tab-card:hover {
-      box-shadow: 0 8px 24px rgba(139, 115, 85, 0.12);
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
       transform: translateY(-2px);
-      border-color: #d5cebz;
+    }
+
+    .tab-card:hover::before {
+      opacity: 1;
     }
 
     .tab-url {
-      font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--accent-sage);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      margin-bottom: 12px;
-      display: block;
-      word-break: break-all;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+
+    .tab-url:hover { color: var(--accent); }
+
+    .tab-url svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
     }
 
     .tab-reason {
-      font-family: var(--font-mono);
-      font-size: 15px;
-      color: var(--text-ink);
-      line-height: 1.6;
-      margin-bottom: 16px;
-      min-height: 48px;
-    }
-
-    .edit-reason-form {
-      display: none;
-      margin-bottom: 16px;
-    }
-
-    .edit-reason-form textarea {
-      width: 100%;
-      padding: 10px;
-      background: var(--bg-paper);
-      border: 1px dashed var(--text-ink);
       font-size: 14px;
-      font-family: var(--font-mono);
-      color: var(--text-ink);
-      resize: vertical;
-      outline: none;
-      line-height: 1.5;
-    }
-
-    .edit-reason-form .edit-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn-save-reason, .btn-cancel-reason {
-      padding: 6px 12px;
-      font-size: 12px;
-      box-shadow: 1px 1px 0px var(--text-ink);
-    }
-    
-    .btn-save-reason {
-      background: var(--accent-sage);
-    }
-
-    .btn-cancel-reason {
-      background: var(--border-sepia);
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 14px;
+      font-weight: 500;
     }
 
     .tab-time {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 13px;
-      color: var(--text-faded);
+      font-size: 12px;
+      color: var(--text-tertiary);
       margin-bottom: 16px;
-      border-bottom: 1px solid var(--border-sepia);
-      padding-bottom: 12px;
     }
 
     .tab-actions {
       display: flex;
-      gap: 12px;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
     }
 
-    .tab-actions button {
+    .tab-actions .btn {
       flex: 1;
-      padding: 8px;
+      justify-content: center;
       font-size: 12px;
-      border: 1px solid var(--border-sepia);
-      box-shadow: none;
-      border-radius: 2px;
+      padding: 7px 0;
     }
 
-    .tab-actions button:hover {
-      background: #fdfbf7;
-      border-color: var(--text-ink);
-      transform: none;
+    /* ── Edit Form ── */
+    .edit-reason-form {
+      display: none;
+      margin-bottom: 14px;
     }
 
+    .edit-reason-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: var(--font);
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      line-height: 1.5;
+      transition: border-color 0.2s;
+    }
+
+    .edit-reason-form textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .edit-reason-form .edit-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+
+    /* ── States ── */
     .empty-state {
       text-align: center;
       padding: 80px 20px;
-      color: var(--text-faded);
-      font-family: var(--font-serif);
+      grid-column: 1 / -1;
     }
 
     .empty-state h2 {
-      font-size: 28px;
-      font-weight: 400;
-      font-style: italic;
-      margin-bottom: 12px;
-      color: var(--text-ink);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
     }
 
     .empty-state p {
-      font-size: 16px;
+      font-size: 14px;
+      color: var(--text-tertiary);
     }
 
     .loading {
       text-align: center;
       padding: 60px;
-      font-family: var(--font-mono);
-      color: var(--text-faded);
-    }
-
-    .error {
-      background: var(--bg-card);
-      color: var(--accent-rose);
-      padding: 16px;
-      border: 1px dashed var(--accent-rose);
-      margin-bottom: 24px;
-      font-family: var(--font-mono);
+      color: var(--text-tertiary);
       font-size: 14px;
     }
-  </style>
-  <style>
-    .lucide {
-      width: 1em;
-      height: 1em;
-      vertical-align: -0.125em;
-      margin-right: 4px;
+
+    /* ── Lucide icon sizing ── */
+    .lucide, .tab-actions svg, .btn svg {
+      width: 14px;
+      height: 14px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1><img src="icons/icon48.png" style="width: 36px; height: 36px; vertical-align: bottom; filter: drop-shadow(2px 2px 0px rgba(44,36,27,0.3)); margin-right: 8px;"> Your Tabs <span class="tab-count" id="tabCount">0</span></h1>
+      <div class="logo-group">
+        <h1>your tabs</h1>
+        <span class="tab-count" id="tabCount">0</span>
+      </div>
       <div class="header-actions">
-        <button class="btn-refresh" id="refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
-        <button class="btn-graveyard" id="graveyard"><i data-lucide="archive"></i> Graveyard</button>
+        <button class="btn" id="refresh">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button class="btn" id="graveyard">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+          graveyard
+        </button>
       </div>
     </header>
 
     <div class="search-box">
-      <input 
-        type="text" 
-        id="search" 
-        placeholder="Search by reason or URL..."
-      >
+      <input type="text" id="search" placeholder="search tabs...">
     </div>
 
     <div id="error"></div>
-    <div id="loading" class="loading">Loading tabs...</div>
+    <div id="loading" class="loading">loading...</div>
     <div class="tabs-grid" id="tabsGrid"></div>
   </div>
 
-  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="dashboard.js"></script>
-  <script>lucide.createIcons();</script>
 </body>
 </html>

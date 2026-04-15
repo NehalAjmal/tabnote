@@ -2,18 +2,11 @@ const API_URL = 'http://localhost:8000';
 
 let allTabs = [];
 
-// Load tabs when page loads
 document.addEventListener('DOMContentLoaded', loadTabs);
-
-// Refresh button
 document.getElementById('refresh').addEventListener('click', loadTabs);
-
-// Graveyard button
 document.getElementById('graveyard').addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('graveyard.html') });
 });
-
-// Search functionality
 document.getElementById('search').addEventListener('input', (e) => {
   filterAndDisplayTabs(e.target.value);
 });
@@ -22,16 +15,13 @@ async function loadTabs() {
   const tabsGrid = document.getElementById('tabsGrid');
   const loading = document.getElementById('loading');
   const errorDiv = document.getElementById('error');
-  
-  // Clear previous content
+
   loading.style.display = 'block';
   tabsGrid.innerHTML = '';
   errorDiv.innerHTML = '';
-  
+
   try {
-    // Try to fetch from backend first
     const response = await fetch(`${API_URL}/api/tabs?status=active`);
-    
     if (response.ok) {
       allTabs = await response.json();
     } else {
@@ -39,12 +29,11 @@ async function loadTabs() {
     }
   } catch (error) {
     console.log('Backend not available, loading from local storage');
-    // Fallback to local storage
     allTabs = await loadFromLocalStorage();
   }
-  
+
   loading.style.display = 'none';
-  
+
   if (allTabs.length === 0) {
     displayEmptyState();
   } else {
@@ -56,18 +45,11 @@ async function loadFromLocalStorage() {
   return new Promise((resolve) => {
     chrome.storage.local.get(null, (items) => {
       const tabs = [];
-      
       for (const [key, value] of Object.entries(items)) {
-        // Skip archived items and internal storage
         if (!key.startsWith('archive_') && !key.startsWith('tabnote_') && !key.startsWith('notification_') && value.status === 'active') {
-          tabs.push({
-            id: parseInt(key),
-            tab_id: key,
-            ...value
-          });
+          tabs.push({ id: parseInt(key), tab_id: key, ...value });
         }
       }
-      
       resolve(tabs);
     });
   });
@@ -76,50 +58,57 @@ async function loadFromLocalStorage() {
 function displayTabs(tabs) {
   const tabsGrid = document.getElementById('tabsGrid');
   const tabCount = document.getElementById('tabCount');
-  
+
   tabsGrid.innerHTML = '';
   tabCount.textContent = tabs.length;
-  
+
   tabs.forEach(tab => {
-    const tabCard = createTabCard(tab);
-    tabsGrid.appendChild(tabCard);
+    tabsGrid.appendChild(createTabCard(tab));
   });
 }
 
 function createTabCard(tab) {
   const card = document.createElement('div');
   card.className = 'tab-card';
-  
+
   const timeAgo = getTimeAgo(new Date(tab.opened_at));
   let domain;
-  try {
-    domain = new URL(tab.url).hostname;
-  } catch {
-    domain = tab.url;
-  }
-  
+  try { domain = new URL(tab.url).hostname; } catch { domain = tab.url; }
+
   card.innerHTML = `
-    <a href="${tab.url}" target="_blank" class="tab-url"><i data-lucide="link"></i> ${domain}</a>
+    <a href="${tab.url}" target="_blank" class="tab-url">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      ${domain}
+    </a>
     <div class="tab-reason" id="reason-text-${tab.tab_id}">${escapeHtml(tab.reason)}</div>
     <div class="edit-reason-form" id="edit-form-${tab.tab_id}">
       <textarea id="edit-input-${tab.tab_id}" rows="2">${escapeHtml(tab.reason)}</textarea>
       <div class="edit-actions">
-        <button class="btn-save-reason save-reason" data-tab-id="${tab.tab_id}"><i data-lucide="check"></i> Save</button>
-        <button class="btn-cancel-reason cancel-reason" data-tab-id="${tab.tab_id}"><i data-lucide="x"></i> Cancel</button>
+        <button class="btn save-reason" data-tab-id="${tab.tab_id}">save</button>
+        <button class="btn btn-ghost cancel-reason" data-tab-id="${tab.tab_id}">cancel</button>
       </div>
     </div>
-    <div class="tab-time"><i data-lucide="clock"></i> Opened ${timeAgo}</div>
+    <div class="tab-time">${timeAgo}</div>
     <div class="tab-actions">
-      <button class="open-tab" data-tab-id="${tab.tab_id}"><i data-lucide="external-link"></i> Open</button>
-      <button class="edit-reason-btn" data-tab-id="${tab.tab_id}"><i data-lucide="pen-tool"></i> Edit</button>
-      <button class="archive-tab" data-tab-id="${tab.tab_id}"><i data-lucide="archive"></i> Archive</button>
+      <button class="btn open-tab" data-tab-id="${tab.tab_id}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+        open
+      </button>
+      <button class="btn edit-reason-btn" data-tab-id="${tab.tab_id}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        edit
+      </button>
+      <button class="btn btn-danger archive-tab" data-tab-id="${tab.tab_id}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+        archive
+      </button>
     </div>
   `;
-  
+
   card.querySelector('.open-tab').addEventListener('click', () => {
     if (tab.url) chrome.tabs.create({ url: tab.url });
   });
-  
+
   card.querySelector('.archive-tab').addEventListener('click', () => {
     archiveTab(tab.tab_id);
   });
@@ -145,13 +134,12 @@ function createTabCard(tab) {
     document.getElementById(`edit-form-${tab.tab_id}`).style.display = 'none';
     document.getElementById(`edit-input-${tab.tab_id}`).value = tab.reason;
   });
-  
+
   return card;
 }
 
 function getTimeAgo(date) {
   const seconds = Math.floor((new Date() - date) / 1000);
-  
   if (seconds < 60) return 'just now';
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes}m ago`;
@@ -174,74 +162,54 @@ async function editReason(tabId, newReason) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason: newReason })
     });
-    // Update local storage too
     chrome.storage.local.get([tabId], (result) => {
-      if (result[tabId]) {
-        chrome.storage.local.set({ [tabId]: { ...result[tabId], reason: newReason } });
-      }
+      if (result[tabId]) chrome.storage.local.set({ [tabId]: { ...result[tabId], reason: newReason } });
     });
   } catch (error) {
-    console.log('Backend unavailable, updated locally only');
     chrome.storage.local.get([tabId], (result) => {
-      if (result[tabId]) {
-        chrome.storage.local.set({ [tabId]: { ...result[tabId], reason: newReason } });
-      }
+      if (result[tabId]) chrome.storage.local.set({ [tabId]: { ...result[tabId], reason: newReason } });
     });
   }
 }
 
 async function archiveTab(tabId) {
   try {
-    await fetch(`${API_URL}/api/tabs/${tabId}?archive=true`, {
-      method: 'DELETE'
-    });
+    await fetch(`${API_URL}/api/tabs/${tabId}?archive=true`, { method: 'DELETE' });
   } catch (error) {
     console.log('Backend not available, archiving locally');
   }
-  
-  // Update local storage
+
   chrome.storage.local.get([tabId], (result) => {
     if (result[tabId]) {
       const tab = result[tabId];
       tab.status = 'archived';
       tab.closed_at = new Date().toISOString();
-      chrome.storage.local.set({
-        ['archive_' + tabId]: tab
-      });
+      chrome.storage.local.set({ ['archive_' + tabId]: tab });
       chrome.storage.local.remove([tabId]);
     }
   });
-  
-  // Reload tabs to update display
+
   loadTabs();
 }
 
 function filterAndDisplayTabs(searchTerm) {
-  if (!searchTerm) {
-    displayTabs(allTabs);
-    return;
-  }
-  
+  if (!searchTerm) { displayTabs(allTabs); return; }
   const filtered = allTabs.filter(tab => {
     const reason = (tab.reason || '').toLowerCase();
     const url = (tab.url || '').toLowerCase();
     const search = searchTerm.toLowerCase();
-    
     return reason.includes(search) || url.includes(search);
   });
-  
   displayTabs(filtered);
 }
 
 function displayEmptyState() {
   const tabsGrid = document.getElementById('tabsGrid');
-  
   tabsGrid.innerHTML = `
-    <div class="empty-state" style="grid-column: 1 / -1;">
-      <h2>📭 No Tabs Yet</h2>
-      <p>Open a new tab and click the TabNote extension to get started!</p>
+    <div class="empty-state">
+      <h2>no tabs yet</h2>
+      <p>open a tab and click the TabNote button to save why you opened it</p>
     </div>
   `;
-  
   document.getElementById('tabCount').textContent = '0';
 }
