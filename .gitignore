@@ -58,3 +58,12 @@ node_modules/
 dist/
 build/
 *.log
+
+# Scratch / utility scripts (local only)
+scratch_*.py
+
+# Backend test artifacts
+backend/api_test_results.md
+
+# Empty directories
+docs/
