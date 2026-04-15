@@ -29,9 +29,9 @@ chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
       
       // Save to local storage archive
       const archiveObj = {};
-      archiveObj[tabId.toString()] = tabData;
       archiveObj['archive_' + tabId.toString()] = tabData;
       chrome.storage.local.set(archiveObj);
+      chrome.storage.local.remove([tabId.toString()]);
       
       // Try to sync with backend if available
       callAPI(`/api/tabs/${tabId}?archive=true`, 'DELETE').catch(err => {
@@ -71,6 +71,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'saveTab') {
     handleSaveTab(request.data, sendResponse);
     return true; // Keep channel open for async response
+  }
+  if (request.action === 'autoSaveTab') {
+    const tab_id = sender.tab ? sender.tab.id.toString() : '';
+    const data = {
+      ...request.data,
+      tab_id: tab_id
+    };
+    handleAutoSaveTab(data, sendResponse);
+    return true;
   }
 });
 
@@ -112,6 +121,39 @@ async function handleSaveTab(data, sendResponse) {
     
     // Still report success as we saved locally
     sendResponse({ success: true, local: true });
+  }
+}
+
+async function handleAutoSaveTab(data, sendResponse) {
+  try {
+    // Generate reason and save to backend
+    const backendResponse = await callAPI('/api/tabs/auto', 'POST', {
+      tab_id: data.tab_id,
+      url: data.url,
+      title: data.title,
+      content_snippet: data.content_snippet
+    });
+    
+    // Also save to local storage
+    chrome.storage.local.set({
+      [data.tab_id]: {
+        tab_id: data.tab_id,
+        url: data.url,
+        title: data.title,
+        reason: backendResponse.reason,
+        id: backendResponse.id,
+        opened_at: new Date().toISOString(),
+        status: 'active'
+      }
+    });
+    
+    // Clear the badge once reason is saved
+    chrome.action.setBadgeText({ text: '', tabId: parseInt(data.tab_id) });
+    
+    sendResponse({ success: true, id: backendResponse.id });
+  } catch (error) {
+    console.error('Error auto-saving tab:', error);
+    sendResponse({ success: false, error: error.toString() });
   }
 }
 
@@ -172,16 +214,16 @@ chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) =
     
     if (buttonIndex === 0) {
       // Keep (snooze for 24 hours)
-      await callAPI(`/api/reminders/snooze/${tab.id}`, 'POST', { hours: 24 });
+      await callAPI(`/api/reminders/snooze/${tab.tab_id}`, 'POST', { hours: 24 });
     } else if (buttonIndex === 1) {
       // Archive
-      await callAPI(`/api/tabs/${tab.id}?archive=true`, 'DELETE');
+      await callAPI(`/api/tabs/${tab.tab_id}?archive=true`, 'DELETE');
     } else if (buttonIndex === 2) {
       // Close and archive
       chrome.tabs.remove(parseInt(tab.tab_id)).catch(() => {
         // Tab might already be closed
       });
-      await callAPI(`/api/tabs/${tab.id}?archive=true`, 'DELETE');
+      // The onRemoved listener will handle the archiving API call
     }
     
     // Clear notification
