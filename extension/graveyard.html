@@ -163,6 +163,11 @@
     #mainContent { display: none; }
     #mainContent.visible { display: block; animation: contentIn 0.4s ease; }
     @keyframes contentIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .footer { text-align: center; padding: 48px 0 16px; font-size: 11px; color: rgba(255,255,255,0.15); letter-spacing: 0.5px; position: relative; }
+    .footer a { color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.2s; }
+    .footer a:hover { color: #818cf8; }
+    .footer .heart { display: inline-block; background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   </style>
 </head>
 <body>
@@ -227,6 +232,9 @@
       </div>
       <div id="loading" class="loading">loading...</div>
       <div class="tabs-grid" id="tabsGrid"></div>
+      <div class="footer">
+        built with <span class="heart">♥</span> by <a href="https://github.com/NehalAjmal" target="_blank">Nehal Ajmal</a> · © 2026
+      </div>
     </div>
   </div>
 

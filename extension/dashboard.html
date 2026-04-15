@@ -411,6 +411,33 @@
 
     /* ── SVG ── */
     .btn svg, .tab-actions svg { width: 14px; height: 14px; }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 48px 0 16px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.15);
+      letter-spacing: 0.5px;
+      position: relative;
+    }
+
+    .footer a {
+      color: rgba(255,255,255,0.25);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer a:hover {
+      color: #c084fc;
+    }
+
+    .footer .heart {
+      display: inline-block;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -453,6 +480,10 @@
     <div id="error"></div>
     <div id="loading" class="loading">loading...</div>
     <div class="tabs-grid" id="tabsGrid"></div>
+
+    <div class="footer">
+      built with <span class="heart">♥</span> by <a href="https://github.com/NehalAjmal" target="_blank">Nehal Ajmal</a> · © 2026
+    </div>
   </div>
 
   <script src="dashboard.js"></script>

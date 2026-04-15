@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TabNote",
   "version": "1.0.0",
-  "description": "Remember why you opened each tab - never lose context again",
+  "description": "Never lose context again. Remember why you opened each tab in a premium workspace. By Nehal Ajmal.",
   "permissions": [
     "tabs",
     "storage",
