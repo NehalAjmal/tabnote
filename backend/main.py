@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -15,13 +16,27 @@ from models import Tab
 
 # The Gemini Client will be initialized per-request to grab dynamic env vars
 
+
+@asynccontextmanager
+async def lifespan(app):
+    """Initialize resources on startup, clean up on shutdown."""
+    init_db()
+    yield
+
+
 # Initialize FastAPI app
-app = FastAPI(title="TabNote API", version="1.0.0")
+app = FastAPI(title="TabNote API", version="2.4.0", lifespan=lifespan)
 
 # Enable CORS for Chrome extension
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "chrome-extension://*",
+        "http://localhost",
+        "http://localhost:8000",
+        "http://127.0.0.1",
+        "http://127.0.0.1:8000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -60,11 +75,6 @@ class TabResponse(BaseModel):
     closed_at: str = None
     domain: str = None
     tags: str = None
-
-# Initialize database on startup
-@app.on_event("startup")
-def on_startup():
-    init_db()
 
 # Health check endpoint
 @app.get("/health")
