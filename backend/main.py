@@ -302,7 +302,9 @@ def get_due_reminders(db: Session = Depends(get_db)):
     
     tabs = db.query(Tab).filter(
         Tab.status == "active",
-        Tab.opened_at <= two_days_ago
+        Tab.opened_at <= two_days_ago,
+        # Respect snooze: skip tabs whose remind_at is in the future
+        (Tab.remind_at == None) | (Tab.remind_at <= now)
     ).all()
     
     return [tab.to_dict() for tab in tabs]

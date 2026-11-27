@@ -198,9 +198,8 @@ function showNotification(tab) {
     message: message,
     requireInteraction: true,
     buttons: [
-      { title: 'Keep (Snooze )' },
-      { title: 'Archive' },
-      { title: 'Close' }
+      { title: 'Keep (Snooze)' },
+      { title: 'Archive' }
     ]
   });
 }
@@ -214,16 +213,10 @@ chrome.notifications.onButtonClicked.addListener((notificationId, buttonIndex) =
     
     if (buttonIndex === 0) {
       // Keep (snooze for 24 hours)
-      await callAPI(`/api/reminders/snooze/${tab.tab_id}`, 'POST', { hours: 24 });
+      await callAPI(`/api/reminders/snooze/${tab.tab_id}`, 'POST', { hours: 24 }).catch(() => {});
     } else if (buttonIndex === 1) {
       // Archive
-      await callAPI(`/api/tabs/${tab.tab_id}?archive=true`, 'DELETE');
-    } else if (buttonIndex === 2) {
-      // Close and archive
-      chrome.tabs.remove(parseInt(tab.tab_id)).catch(() => {
-        // Tab might already be closed
-      });
-      // The onRemoved listener will handle the archiving API call
+      await callAPI(`/api/tabs/${tab.tab_id}?archive=true`, 'DELETE').catch(() => {});
     }
     
     // Clear notification

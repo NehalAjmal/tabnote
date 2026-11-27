@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TabNote",
-  "version": "1.0.0",
+  "version": "2.4.0",
   "description": "Never lose context again. Remember why you opened each tab in a premium workspace. By Nehal Ajmal.",
   "permissions": [
     "tabs",
@@ -10,9 +10,7 @@
     "scripting"
   ],
   "host_permissions": [
-    "http://localhost:8000/*",
-    "https://*/*",
-    "http://*/*"
+    "http://localhost:8000/*"
   ],
   "background": {
     "service_worker": "background.js"
