@@ -72,12 +72,14 @@ function createTabCard(tab) {
 
   const safeUrl = escapeHtml(tab.url);
   const safeDomain = escapeHtml(domain);
+  const safeTitle = tab.title ? escapeHtml(tab.title) : '';
 
   card.innerHTML = `
     <a href="${safeUrl}" target="_blank" class="tab-url">
       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       ${safeDomain}
     </a>
+    ${safeTitle ? `<div class="tab-title" title="${safeTitle}">${safeTitle}</div>` : ''}
     <div class="tab-reason">${escapeHtml(tab.reason)}</div>
     <div class="tab-time">${closedAgo}</div>
     <div class="tab-actions">
@@ -133,17 +135,44 @@ async function deleteTab(tabId) {
 
 function filterAndDisplayTabs(searchTerm) {
   if (!searchTerm) { displayTabs(allArchivedTabs); return; }
+  const search = searchTerm.toLowerCase();
   const filtered = allArchivedTabs.filter(tab => {
     const reason = (tab.reason || '').toLowerCase();
     const url = (tab.url || '').toLowerCase();
-    return reason.includes(searchTerm.toLowerCase()) || url.includes(searchTerm.toLowerCase());
+    const title = (tab.title || '').toLowerCase();
+    return reason.includes(search) || url.includes(search) || title.includes(search);
   });
+  if (filtered.length === 0) {
+    displayNoResults(searchTerm);
+    return;
+  }
   displayTabs(filtered);
+}
+
+function displayNoResults(searchTerm) {
+  document.getElementById('tabsGrid').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-illustration">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <h2>no matching archived tabs</h2>
+      <p>nothing found for "${escapeHtml(searchTerm)}"</p>
+    </div>
+  `;
+  document.getElementById('tabCount').textContent = '0';
 }
 
 function displayEmptyState() {
   document.getElementById('tabsGrid').innerHTML = `
     <div class="empty-state">
+      <div class="empty-illustration">
+        <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="url(#graveGrad)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="graveGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#c084fc"/></linearGradient></defs>
+          <rect width="20" height="5" x="2" y="3" rx="1"/>
+          <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+          <path d="M10 12h4"/>
+        </svg>
+      </div>
       <h2>nothing here yet</h2>
       <p>archived tabs will appear here</p>
     </div>

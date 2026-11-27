@@ -72,6 +72,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     handleSaveTab(request.data, sendResponse);
     return true; // Keep channel open for async response
   }
+  if (request.action === 'undoSaveTab') {
+    handleUndoSaveTab(request.data, sendResponse);
+    return true;
+  }
   if (request.action === 'autoSaveTab') {
     const tab_id = sender.tab ? sender.tab.id.toString() : '';
     const data = {
@@ -122,6 +126,24 @@ async function handleSaveTab(data, sendResponse) {
     // Still report success as we saved locally
     sendResponse({ success: true, local: true });
   }
+}
+
+async function handleUndoSaveTab(data, sendResponse) {
+  const tabIdStr = data.tab_id;
+  try {
+    await callAPI(`/api/tabs/${tabIdStr}?archive=false`, 'DELETE');
+  } catch (error) {
+    console.log('Backend not available, removing local tab note');
+  }
+
+  chrome.storage.local.remove([tabIdStr], () => {
+    const tabIdNum = parseInt(tabIdStr);
+    if (!Number.isNaN(tabIdNum)) {
+      chrome.action.setBadgeText({ text: '!', tabId: tabIdNum });
+      chrome.action.setBadgeBackgroundColor({ color: '#3498db', tabId: tabIdNum });
+    }
+    sendResponse({ success: true });
+  });
 }
 
 async function handleAutoSaveTab(data, sendResponse) {

@@ -77,12 +77,14 @@ function createTabCard(tab) {
 
   const safeUrl = escapeHtml(tab.url);
   const safeDomain = escapeHtml(domain);
+  const safeTitle = tab.title ? escapeHtml(tab.title) : '';
 
   card.innerHTML = `
     <a href="${safeUrl}" target="_blank" class="tab-url">
       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       ${safeDomain}
     </a>
+    ${safeTitle ? `<div class="tab-title" title="${safeTitle}">${safeTitle}</div>` : ''}
     <div class="tab-reason" id="reason-text-${tab.tab_id}">${escapeHtml(tab.reason)}</div>
     <div class="edit-reason-form" id="edit-form-${tab.tab_id}">
       <textarea id="edit-input-${tab.tab_id}" rows="2">${escapeHtml(tab.reason)}</textarea>
@@ -182,19 +184,45 @@ async function archiveTab(tabId) {
 
 function filterAndDisplayTabs(searchTerm) {
   if (!searchTerm) { displayTabs(allTabs); return; }
+  const search = searchTerm.toLowerCase();
   const filtered = allTabs.filter(tab => {
     const reason = (tab.reason || '').toLowerCase();
     const url = (tab.url || '').toLowerCase();
-    const search = searchTerm.toLowerCase();
-    return reason.includes(search) || url.includes(search);
+    const title = (tab.title || '').toLowerCase();
+    return reason.includes(search) || url.includes(search) || title.includes(search);
   });
+  if (filtered.length === 0) {
+    displayNoResults(searchTerm);
+    return;
+  }
   displayTabs(filtered);
+}
+
+function displayNoResults(searchTerm) {
+  const tabsGrid = document.getElementById('tabsGrid');
+  tabsGrid.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-illustration">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <h2>no matching tabs</h2>
+      <p>nothing found for "${escapeHtml(searchTerm)}"</p>
+    </div>
+  `;
+  document.getElementById('tabCount').textContent = '0';
 }
 
 function displayEmptyState() {
   const tabsGrid = document.getElementById('tabsGrid');
   tabsGrid.innerHTML = `
     <div class="empty-state">
+      <div class="empty-illustration">
+        <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="url(#emptyGrad)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <defs><linearGradient id="emptyGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+          <path d="M9 10h6"/><path d="M12 7v6"/>
+        </svg>
+      </div>
       <h2>no tabs yet</h2>
       <p>open a tab and click the TabNote button to save why you opened it</p>
     </div>
