@@ -80,13 +80,37 @@
     .btn-danger:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #f87171; }
     .btn-success:hover { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.3); color: #4ade80; }
 
-    .search-box { margin-bottom: 28px; }
+    .controls-row { display: flex; gap: 12px; margin-bottom: 16px; align-items: center; }
+    .search-box { flex: 1; margin-bottom: 0; }
     #search {
       width: 100%; padding: 14px 20px; background: rgba(255,255,255,0.05); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; font-size: 15px; font-family: var(--font); color: #fff; transition: all 0.3s;
     }
     #search::placeholder { color: rgba(255,255,255,0.25); }
     #search:focus { outline: none; border-color: rgba(99,102,241,0.4); box-shadow: 0 0 0 4px rgba(99,102,241,0.08); background: rgba(255,255,255,0.07); }
+
+    .sort-select {
+      padding: 14px 16px; background: rgba(255,255,255,0.05); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; font-size: 13px; font-weight: 600; font-family: var(--font);
+      color: rgba(255,255,255,0.75); cursor: pointer; outline: none; transition: all 0.25s ease;
+    }
+    .sort-select:focus, .sort-select:hover { border-color: rgba(99,102,241,0.4); color: #fff; }
+    .sort-select option { background: #14141f; color: #f0f0f0; }
+
+    .tag-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tag-filter-btn {
+      padding: 6px 13px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55); font-family: var(--font);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .tag-filter-btn:hover { border-color: rgba(99,102,241,0.35); color: #fff; }
+    .tag-filter-btn.active { background: rgba(99,102,241,0.22); border-color: rgba(99,102,241,0.45); color: #c7d2fe; }
+
+    .tab-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag-pill {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.26); color: #a5b4fc;
+    }
 
     .tabs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
 
@@ -177,6 +201,40 @@
     .footer a { color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.2s; }
     .footer a:hover { color: #818cf8; }
     .footer .heart { display: inline-block; background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* ── Light Theme ── */
+    :root[data-theme="light"] body { background: #f5f4fb; color: #18181b; }
+    :root[data-theme="light"] .blob { opacity: 0.2; }
+    :root[data-theme="light"] .grain { opacity: 0.02; }
+    :root[data-theme="light"] .deco-ring { border-color: rgba(15,23,42,0.05); }
+    :root[data-theme="light"] #lockScreen { background: #f5f4fb; }
+    :root[data-theme="light"] .lock-box { background: rgba(255,255,255,0.86); border-color: rgba(15,23,42,0.09); box-shadow: 0 16px 40px rgba(15,23,42,0.08); }
+    :root[data-theme="light"] .lock-title { color: #18181b; }
+    :root[data-theme="light"] .lock-subtitle { color: #64748b; }
+    :root[data-theme="light"] .pin-digit { background: rgba(255,255,255,0.9); border-color: rgba(15,23,42,0.12); color: #18181b; }
+    :root[data-theme="light"] .lock-footer { color: #94a3b8; }
+    :root[data-theme="light"] h1 { color: #334155; }
+    :root[data-theme="light"] .tab-count { background: rgba(99,102,241,0.12); color: #4f46e5; }
+    :root[data-theme="light"] .btn { background: rgba(255,255,255,0.72); border-color: rgba(15,23,42,0.1); color: #334155; }
+    :root[data-theme="light"] .btn:hover { background: #ffffff; color: #0f172a; box-shadow: 0 8px 20px rgba(15,23,42,0.08); }
+    :root[data-theme="light"] #search,
+    :root[data-theme="light"] .sort-select { background: rgba(255,255,255,0.78); border-color: rgba(15,23,42,0.1); color: #18181b; }
+    :root[data-theme="light"] #search::placeholder { color: #94a3b8; }
+    :root[data-theme="light"] .sort-select option { background: #ffffff; color: #18181b; }
+    :root[data-theme="light"] .tag-filter-btn { background: rgba(255,255,255,0.68); border-color: rgba(15,23,42,0.09); color: #475569; }
+    :root[data-theme="light"] .tag-filter-btn.active { background: rgba(99,102,241,0.14); border-color: rgba(99,102,241,0.4); color: #4338ca; }
+    :root[data-theme="light"] .tab-card { background: rgba(255,255,255,0.78); border-color: rgba(15,23,42,0.08); box-shadow: 0 8px 28px rgba(15,23,42,0.05); }
+    :root[data-theme="light"] .tab-card:hover { background: rgba(255,255,255,0.94); border-color: rgba(99,102,241,0.25); box-shadow: 0 16px 36px rgba(15,23,42,0.1); }
+    :root[data-theme="light"] .tab-url { color: #64748b; }
+    :root[data-theme="light"] .tab-title { color: #475569; }
+    :root[data-theme="light"] .tab-reason { color: #18181b; }
+    :root[data-theme="light"] .tab-time { color: #94a3b8; }
+    :root[data-theme="light"] .tab-actions { border-top-color: rgba(15,23,42,0.07); }
+    :root[data-theme="light"] .tag-pill { background: rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.22); color: #4338ca; }
+    :root[data-theme="light"] .empty-state h2 { color: #475569; }
+    :root[data-theme="light"] .empty-state p { color: #64748b; }
+    :root[data-theme="light"] .footer { color: #94a3b8; }
+    :root[data-theme="light"] .footer a { color: #64748b; }
   </style>
 </head>
 <body>
@@ -227,7 +285,8 @@
           <span class="tab-count" id="tabCount">0</span>
         </div>
         <div class="header-actions">
-          <button class="btn" id="refresh">
+          <button class="btn" id="themeToggle" title="Toggle theme"></button>
+          <button class="btn" id="refresh" title="Refresh archive">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
           <button class="btn" id="dashboard">
@@ -236,9 +295,18 @@
           </button>
         </div>
       </header>
-      <div class="search-box">
-        <input type="text" id="search" placeholder="search archived tabs...">
+      <div class="controls-row">
+        <div class="search-box">
+          <input type="text" id="search" placeholder="search archived tabs, domains, #tags...">
+        </div>
+        <select id="sortBy" class="sort-select" aria-label="Sort archived tabs">
+          <option value="newest">newest</option>
+          <option value="oldest">oldest</option>
+          <option value="domain">domain (a–z)</option>
+          <option value="alpha">note (a–z)</option>
+        </select>
       </div>
+      <div class="tag-filters" id="tagFilters"></div>
       <div id="loading" class="loading">loading...</div>
       <div class="tabs-grid" id="tabsGrid"></div>
       <div class="footer">

@@ -2,10 +2,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional, Union
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 from pydantic import BaseModel
+import json
 import os
 from dotenv import load_dotenv
 
@@ -46,22 +47,76 @@ app.add_middleware(
 class TabCreate(BaseModel):
     tab_id: str
     url: str
-    title: str = None
+    title: Optional[str] = None
     reason: str
+    tags: Optional[Union[List[str], str]] = None
 
 class AutoTabCreate(BaseModel):
     tab_id: str
     url: str
-    title: str = None
+    title: Optional[str] = None
     content_snippet: str
 
 class TabUpdate(BaseModel):
-    reason: str = None
-    status: str = None
-    remind_at: str = None
+    reason: Optional[str] = None
+    status: Optional[str] = None
+    remind_at: Optional[str] = None
+    tags: Optional[Union[List[str], str]] = None
+
+class TabImportItem(BaseModel):
+    tab_id: str
+    url: str
+    title: Optional[str] = None
+    reason: str
+    opened_at: Optional[str] = None
+    closed_at: Optional[str] = None
+    status: str = "active"
+    tags: Optional[Union[List[str], str]] = None
+
+class TabImportRequest(BaseModel):
+    tabs: List[TabImportItem]
 
 class SnoozeRequest(BaseModel):
     hours: int = 24
+
+
+def serialize_tags(raw_tags: Optional[Union[List[str], str]]) -> Optional[str]:
+    """Normalize a tag list or comma/JSON string into a JSON array string."""
+    if raw_tags is None:
+        return None
+    if isinstance(raw_tags, str):
+        stripped = raw_tags.strip()
+        if not stripped:
+            return None
+        if stripped.startswith("["):
+            try:
+                parsed = json.loads(stripped)
+                items = parsed if isinstance(parsed, list) else [stripped]
+            except json.JSONDecodeError:
+                items = stripped.split(",")
+        else:
+            items = stripped.split(",")
+    else:
+        items = raw_tags
+
+    cleaned = []
+    seen = set()
+    for item in items:
+        tag = str(item).strip().lstrip("#").lower()
+        if tag and tag not in seen:
+            seen.add(tag)
+            cleaned.append(tag)
+    return json.dumps(cleaned) if cleaned else None
+
+
+def parse_iso_datetime(value: Optional[str]) -> Optional[datetime]:
+    """Parse an ISO timestamp (with optional trailing Z) into naive UTC datetime."""
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.rstrip("Z"))
+    except ValueError:
+        return None
 
 class TabResponse(BaseModel):
     id: int
@@ -98,6 +153,7 @@ def create_tab(tab: TabCreate, db: Session = Depends(get_db)):
     try:
         # Extract domain from URL
         domain = urlparse(tab.url).netloc if tab.url else None
+        tags_json = serialize_tags(tab.tags)
         
         # Check if tab already exists
         existing = db.query(Tab).filter(Tab.tab_id == tab.tab_id).first()
@@ -108,6 +164,8 @@ def create_tab(tab: TabCreate, db: Session = Depends(get_db)):
             existing.reason = tab.reason
             existing.domain = domain
             existing.status = 'active'
+            if tab.tags is not None:
+                existing.tags = tags_json
             db.commit()
             db.refresh(existing)
             return existing.to_dict()
@@ -119,6 +177,7 @@ def create_tab(tab: TabCreate, db: Session = Depends(get_db)):
             title=tab.title,
             reason=tab.reason,
             domain=domain,
+            tags=tags_json,
             status='active'
         )
         db.add(db_tab)
@@ -223,6 +282,54 @@ def get_tabs(status: str = "active", db: Session = Depends(get_db)):
     tabs = db.query(Tab).filter(Tab.status == status).order_by(Tab.opened_at.desc()).all()
     return [tab.to_dict() for tab in tabs]
 
+@app.get("/api/tabs/export")
+def export_tabs(db: Session = Depends(get_db)):
+    """Export all active and archived tabs for JSON backup"""
+    tabs = db.query(Tab).order_by(Tab.opened_at.desc()).all()
+    return {
+        "version": "2.4.0",
+        "exported_at": datetime.utcnow().isoformat() + "Z",
+        "tabs": [tab.to_dict() for tab in tabs],
+    }
+
+@app.post("/api/tabs/import")
+def import_tabs(payload: TabImportRequest, db: Session = Depends(get_db)):
+    """Import tabs from a JSON backup (upserts by tab_id)"""
+    imported = 0
+    for item in payload.tabs:
+        domain = urlparse(item.url).netloc if item.url else None
+        tags_json = serialize_tags(item.tags)
+        status = item.status if item.status in ("active", "archived") else "active"
+        opened_at = parse_iso_datetime(item.opened_at) or datetime.utcnow()
+        closed_at = parse_iso_datetime(item.closed_at) if status == "archived" else None
+
+        existing = db.query(Tab).filter(Tab.tab_id == item.tab_id).first()
+        if existing:
+            existing.url = item.url
+            existing.title = item.title
+            existing.reason = item.reason
+            existing.domain = domain
+            existing.status = status
+            existing.tags = tags_json
+            existing.opened_at = opened_at
+            existing.closed_at = closed_at
+        else:
+            db.add(Tab(
+                tab_id=item.tab_id,
+                url=item.url,
+                title=item.title,
+                reason=item.reason,
+                domain=domain,
+                status=status,
+                tags=tags_json,
+                opened_at=opened_at,
+                closed_at=closed_at,
+            ))
+        imported += 1
+
+    db.commit()
+    return {"imported": imported}
+
 @app.get("/api/tabs/{tab_id}")
 def get_tab(tab_id: str, db: Session = Depends(get_db)):
     """Get specific tab by tab_id"""
@@ -240,6 +347,8 @@ def update_tab(tab_id: str, update: TabUpdate, db: Session = Depends(get_db)):
     
     if update.reason is not None:
         tab.reason = update.reason
+    if update.tags is not None:
+        tab.tags = serialize_tags(update.tags)
     if update.status is not None:
         tab.status = update.status
         if update.status == 'archived':

@@ -1,17 +1,21 @@
-// API_URL, getTimeAgo, escapeHtml provided by utils.js
+// API_URL, getTimeAgo, escapeHtml, parseTags, sortTabs, getDomain, initTheme provided by utils.js
 
 let allArchivedTabs = [];
+let activeTagFilter = 'all';
 
 // NOTE: loadGraveyard() is called by graveyard_lock.js after PIN unlock.
 // Do NOT auto-load on DOMContentLoaded — that would bypass the lock.
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme('themeToggle');
+});
 
 document.getElementById('refresh').addEventListener('click', loadGraveyard);
 document.getElementById('dashboard').addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') });
 });
-document.getElementById('search').addEventListener('input', (e) => {
-  filterAndDisplayTabs(e.target.value);
-});
+document.getElementById('search').addEventListener('input', applyFiltersAndRender);
+document.getElementById('sortBy').addEventListener('change', applyFiltersAndRender);
 
 async function loadGraveyard() {
   const tabsGrid = document.getElementById('tabsGrid');
@@ -32,12 +36,8 @@ async function loadGraveyard() {
   }
 
   loading.style.display = 'none';
-
-  if (allArchivedTabs.length === 0) {
-    displayEmptyState();
-  } else {
-    displayTabs(allArchivedTabs);
-  }
+  renderTagFilters();
+  applyFiltersAndRender();
 }
 
 async function loadFromLocalStorage() {
@@ -45,34 +45,99 @@ async function loadFromLocalStorage() {
     chrome.storage.local.get(null, (items) => {
       const tabs = [];
       for (const [key, value] of Object.entries(items)) {
-        if (key.startsWith('archive_') && value.status === 'archived') {
+        if (value && typeof value === 'object' && key.startsWith('archive_') && value.status === 'archived') {
           tabs.push({ id: parseInt(key.replace('archive_', '')), tab_id: key.replace('archive_', ''), ...value });
         }
       }
-      tabs.sort((a, b) => new Date(b.closed_at) - new Date(a.closed_at));
       resolve(tabs);
     });
   });
+}
+
+function renderTagFilters() {
+  const bar = document.getElementById('tagFilters');
+  const tagSet = new Set();
+  allArchivedTabs.forEach((t) => parseTags(t.tags).forEach((tag) => tagSet.add(tag)));
+
+  if (tagSet.size === 0) {
+    activeTagFilter = 'all';
+    bar.innerHTML = '';
+    return;
+  }
+
+  if (activeTagFilter !== 'all' && !tagSet.has(activeTagFilter)) {
+    activeTagFilter = 'all';
+  }
+
+  const tags = ['all', ...Array.from(tagSet).sort()];
+  bar.innerHTML = tags
+    .map((tag) => {
+      const activeClass = tag === activeTagFilter ? 'active' : '';
+      const label = tag === 'all' ? 'all' : `#${escapeHtml(tag)}`;
+      return `<button type="button" class="tag-filter-btn ${activeClass}" data-tag="${escapeHtml(tag)}">${label}</button>`;
+    })
+    .join('');
+
+  bar.querySelectorAll('.tag-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTagFilter = btn.dataset.tag;
+      renderTagFilters();
+      applyFiltersAndRender();
+    });
+  });
+}
+
+function applyFiltersAndRender() {
+  if (allArchivedTabs.length === 0) {
+    displayEmptyState();
+    return;
+  }
+
+  const searchTerm = document.getElementById('search').value.trim();
+  const sortBy = document.getElementById('sortBy').value;
+  const search = searchTerm.toLowerCase();
+
+  let filtered = allArchivedTabs.filter((tab) => {
+    const tags = parseTags(tab.tags);
+    if (activeTagFilter !== 'all' && !tags.includes(activeTagFilter)) return false;
+    if (!search) return true;
+
+    const reason = (tab.reason || '').toLowerCase();
+    const url = (tab.url || '').toLowerCase();
+    const title = (tab.title || '').toLowerCase();
+    const tagMatch = tags.some((t) => t.includes(search.replace(/^#/, '')));
+    return reason.includes(search) || url.includes(search) || title.includes(search) || tagMatch;
+  });
+
+  filtered = sortTabs(filtered, sortBy, 'closed_at');
+
+  if (filtered.length === 0) {
+    displayNoResults(searchTerm || `#${activeTagFilter}`);
+    return;
+  }
+  displayTabs(filtered);
 }
 
 function displayTabs(tabs) {
   const tabsGrid = document.getElementById('tabsGrid');
   tabsGrid.innerHTML = '';
   document.getElementById('tabCount').textContent = tabs.length;
-  tabs.forEach(tab => tabsGrid.appendChild(createTabCard(tab)));
+  tabs.forEach((tab) => tabsGrid.appendChild(createTabCard(tab)));
 }
 
 function createTabCard(tab) {
   const card = document.createElement('div');
   card.className = 'tab-card';
 
-  const closedAgo = getTimeAgo(new Date(tab.closed_at));
-  let domain;
-  try { domain = new URL(tab.url).hostname; } catch { domain = tab.url; }
-
+  const closedAgo = getTimeAgo(new Date(tab.closed_at || tab.opened_at));
+  const domain = getDomain(tab.url);
   const safeUrl = escapeHtml(tab.url);
   const safeDomain = escapeHtml(domain);
   const safeTitle = tab.title ? escapeHtml(tab.title) : '';
+  const tags = parseTags(tab.tags);
+  const tagsHtml = tags.length
+    ? `<div class="tab-tags">${tags.map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>`
+    : '';
 
   card.innerHTML = `
     <a href="${safeUrl}" target="_blank" class="tab-url">
@@ -81,6 +146,7 @@ function createTabCard(tab) {
     </a>
     ${safeTitle ? `<div class="tab-title" title="${safeTitle}">${safeTitle}</div>` : ''}
     <div class="tab-reason">${escapeHtml(tab.reason)}</div>
+    ${tagsHtml}
     <div class="tab-time">${closedAgo}</div>
     <div class="tab-actions">
       <button class="btn btn-success restore-tab" data-tab-id="${tab.tab_id}">
@@ -99,8 +165,6 @@ function createTabCard(tab) {
 
   return card;
 }
-
-// getTimeAgo and escapeHtml are in utils.js
 
 async function restoreTab(tabId, url) {
   try {
@@ -133,30 +197,14 @@ async function deleteTab(tabId) {
   loadGraveyard();
 }
 
-function filterAndDisplayTabs(searchTerm) {
-  if (!searchTerm) { displayTabs(allArchivedTabs); return; }
-  const search = searchTerm.toLowerCase();
-  const filtered = allArchivedTabs.filter(tab => {
-    const reason = (tab.reason || '').toLowerCase();
-    const url = (tab.url || '').toLowerCase();
-    const title = (tab.title || '').toLowerCase();
-    return reason.includes(search) || url.includes(search) || title.includes(search);
-  });
-  if (filtered.length === 0) {
-    displayNoResults(searchTerm);
-    return;
-  }
-  displayTabs(filtered);
-}
-
-function displayNoResults(searchTerm) {
+function displayNoResults(query) {
   document.getElementById('tabsGrid').innerHTML = `
     <div class="empty-state">
       <div class="empty-illustration">
         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       </div>
       <h2>no matching archived tabs</h2>
-      <p>nothing found for "${escapeHtml(searchTerm)}"</p>
+      <p>nothing found for "${escapeHtml(query)}"</p>
     </div>
   `;
   document.getElementById('tabCount').textContent = '0';

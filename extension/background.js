@@ -88,19 +88,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 async function handleSaveTab(data, sendResponse) {
+  const tags = Array.isArray(data.tags) ? data.tags : [];
   try {
     // First, try to save to backend
     const backendResponse = await callAPI('/api/tabs', 'POST', {
       tab_id: data.tab_id,
       url: data.url,
       title: data.title,
-      reason: data.reason
+      reason: data.reason,
+      tags: tags
     });
     
     // Also save to local storage
     chrome.storage.local.set({
       [data.tab_id]: {
         ...data,
+        tags: backendResponse.tags || JSON.stringify(tags),
         id: backendResponse.id,
         opened_at: new Date().toISOString(),
         status: 'active'
@@ -118,6 +121,7 @@ async function handleSaveTab(data, sendResponse) {
     chrome.storage.local.set({
       [data.tab_id]: {
         ...data,
+        tags: JSON.stringify(tags),
         opened_at: new Date().toISOString(),
         status: 'active'
       }

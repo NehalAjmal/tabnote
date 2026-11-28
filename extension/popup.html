@@ -119,6 +119,31 @@
       letter-spacing: 1px;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+
     /* ── Tab Info Card ── */
     .tab-info {
       background: rgba(255,255,255,0.04);
@@ -204,6 +229,63 @@
       border-color: rgba(168,85,247,0.35);
       box-shadow: 0 0 0 3px rgba(168,85,247,0.08), inset 0 0 20px rgba(168,85,247,0.03);
       background: rgba(255,255,255,0.06);
+    }
+
+    /* ── Tags ── */
+    .tags-section {
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .tags-input {
+      width: 100%;
+      padding: 9px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      font-size: 12px;
+      font-family: var(--font);
+      color: #fff;
+      outline: none;
+      transition: all 0.25s ease;
+      margin-bottom: 8px;
+    }
+
+    .tags-input::placeholder { color: rgba(255,255,255,0.2); }
+
+    .tags-input:focus {
+      border-color: rgba(168,85,247,0.35);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-tag {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font);
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,255,255,0.45);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-tag:hover {
+      border-color: rgba(168,85,247,0.35);
+      color: #e9d5ff;
+    }
+
+    .quick-tag.active {
+      background: rgba(168,85,247,0.22);
+      border-color: rgba(168,85,247,0.45);
+      color: #e9d5ff;
     }
 
     /* ── Save Button ── */
@@ -350,6 +432,28 @@
       from { transform: scaleX(1); }
       to { transform: scaleX(0); }
     }
+
+    /* ── Light Theme ── */
+    :root[data-theme="light"] body { background: #f6f5fb; color: #18181b; }
+    :root[data-theme="light"] .popup-inner { background: #f8f7fc; }
+    :root[data-theme="light"] .popup-badge { color: #64748b; background: rgba(15,23,42,0.05); border-color: rgba(15,23,42,0.08); }
+    :root[data-theme="light"] .theme-btn { background: rgba(15,23,42,0.05); border-color: rgba(15,23,42,0.08); color: #475569; }
+    :root[data-theme="light"] .theme-btn:hover { background: rgba(15,23,42,0.1); color: #0f172a; }
+    :root[data-theme="light"] .tab-info,
+    :root[data-theme="light"] textarea,
+    :root[data-theme="light"] .tags-input { background: rgba(255,255,255,0.8); border-color: rgba(15,23,42,0.09); color: #18181b; }
+    :root[data-theme="light"] .tab-label { color: #94a3b8; }
+    :root[data-theme="light"] #tabTitle { color: #18181b; }
+    :root[data-theme="light"] #tabUrl { color: #64748b; }
+    :root[data-theme="light"] textarea::placeholder,
+    :root[data-theme="light"] .tags-input::placeholder { color: #94a3b8; }
+    :root[data-theme="light"] .quick-tag { background: rgba(255,255,255,0.75); border-color: rgba(15,23,42,0.09); color: #64748b; }
+    :root[data-theme="light"] .quick-tag.active { background: rgba(168,85,247,0.14); border-color: rgba(168,85,247,0.4); color: #7e22ce; }
+    :root[data-theme="light"] .links a { color: #64748b; }
+    :root[data-theme="light"] .links a:hover { color: #9333ea; }
+    :root[data-theme="light"] .divider { background: linear-gradient(90deg, transparent, rgba(15,23,42,0.08), transparent); }
+    :root[data-theme="light"] .undo-btn { background: rgba(15,23,42,0.06); border-color: rgba(15,23,42,0.12); color: #18181b; }
+    :root[data-theme="light"] .success-message { color: #15803d; }
   </style>
 </head>
 <body>
@@ -357,7 +461,10 @@
     <div class="popup-inner">
       <div class="popup-header">
         <h2>quick note</h2>
-        <span class="popup-badge">tabnote</span>
+        <div class="header-right">
+          <button type="button" class="theme-btn" id="themeToggle" title="Toggle theme"></button>
+          <span class="popup-badge">tabnote</span>
+        </div>
       </div>
 
       <div class="tab-info">
@@ -367,6 +474,17 @@
       </div>
 
       <textarea id="reason" placeholder="why did you open this tab?"></textarea>
+
+      <div class="tags-section">
+        <input type="text" id="tagsInput" class="tags-input" placeholder="tags (e.g. work, read, dev)">
+        <div class="quick-tags" id="quickTags">
+          <button type="button" class="quick-tag" data-tag="work">#work</button>
+          <button type="button" class="quick-tag" data-tag="dev">#dev</button>
+          <button type="button" class="quick-tag" data-tag="read">#read</button>
+          <button type="button" class="quick-tag" data-tag="buy">#buy</button>
+          <button type="button" class="quick-tag" data-tag="idea">#idea</button>
+        </div>
+      </div>
 
       <div class="save-wrapper">
         <button id="save">save note</button>
@@ -387,6 +505,7 @@
     </div>
   </div>
 
+  <script src="utils.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
