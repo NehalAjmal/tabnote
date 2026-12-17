@@ -1,21 +1,24 @@
 <div align="center">
 
-<img src="extension/icons/badge128.png" alt="TabNote Icon" width="88" height="88" />
+<img src="extension/icons/badge128.png" alt="TabNote icon" width="88" height="88" />
 
 # TabNote
 
-**Never lose context again.**  
-A glassmorphism browser extension + FastAPI workspace to capture *why* you opened every tab.
+**Never lose context again.**
 
-![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-a855f7?style=flat-square&logo=googlechrome&logoColor=white)
+An AI-powered browser workspace that remembers *why* you opened a tab, not just where it leads.
+
+![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-a855f7?style=flat-square&logo=googlechrome&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-ec4899?style=flat-square&logo=fastapi&logoColor=white)
-![Gemini 2.5 Flash](https://img.shields.io/badge/AI-Gemini%202.5%20Flash-6366f1?style=flat-square&logo=googlegemini&logoColor=white)
-![Offline First](https://img.shields.io/badge/Storage-SQLite%20%2B%20Local%20Fallback-10b981?style=flat-square)
+![Gemini](https://img.shields.io/badge/AI-Gemini%202.5%20Flash-6366f1?style=flat-square&logo=googlegemini&logoColor=white)
+![SQLite](https://img.shields.io/badge/Storage-SQLite%20%2B%20Local%20Fallback-10b981?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-2.4.0-18181b?style=flat-square)
+
+[Features](#features) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Privacy](#privacy-and-limitations)
 
 <br />
 
-<img src="assets/dashboard-dark.png" alt="TabNote Dashboard — Dark Mode" width="100%" />
+<img src="assets/dashboard-dark.png" alt="TabNote dashboard in dark mode" width="100%" />
 
 </div>
 
@@ -23,187 +26,307 @@ A glassmorphism browser extension + FastAPI workspace to capture *why* you opene
 
 ## Why I Built This
 
-I built TabNote for myself because I kept ending up with 40+ open browser tabs and zero memory of *why* half of them were still there two days later.
+I built TabNote for myself because I kept ending up with 40+ open browser tabs and no memory of why half of them were still there two days later.
 
-Bookmark folders didn't help — they just turned into write-only drawers of links with no context. What I actually needed wasn't another bookmark manager; it was a frictionless way to attach **intent** to a tab the moment I kept it open (`"refactor background loop"`, `"compare tactile switches before ordering"`), get reminded before it rotted, and tuck old tabs away without losing why they mattered.
+Bookmarks saved the destination, but not the intention. I needed somewhere to leave a small piece of context, whether it was `refactor background loop`, `compare tactile switches`, or `read before the next meeting`.
 
----
+TabNote is built around that idea: capture the reason while it is fresh, recover it when you return, and archive the tab when you no longer need it open.
 
 ## Visual Tour
 
 <table>
   <tr>
     <td align="center" width="38%">
-      <img src="assets/popup-dark.png" alt="TabNote Quick Note Popup" width="300" />
+      <img src="assets/popup-dark.png" alt="Quick Note popup" width="300" />
       <br />
-      <sub><b>Quick Note Popup</b> — capture intent, click quick tags, or hit <code>Cmd/Ctrl+Enter</code> with a 4s Undo toast</sub>
+      <sub><b>Quick Note</b> · Capture intent, add tags, save with <code>Cmd/Ctrl+Enter</code>, or undo within four seconds.</sub>
     </td>
     <td align="center" width="62%">
-      <img src="assets/graveyard-lock.png" alt="TabNote PIN-Locked Graveyard" width="520" />
+      <img src="assets/graveyard-lock.png" alt="PIN-locked Graveyard" width="520" />
       <br />
-      <sub><b>Sealed Graveyard</b> — closed & archived tabs protected behind a salted SHA-256 4-digit PIN</sub>
+      <sub><b>Sealed Graveyard</b> · Revisit archived notes through a PIN-gated interface.</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><b>☀️ Preview Light Mode Glassmorphism</b></summary>
+<summary><b>Preview light mode</b></summary>
 <br />
-<img src="assets/dashboard-light.png" alt="TabNote Dashboard — Light Mode" width="100%" />
+<img src="assets/dashboard-light.png" alt="TabNote dashboard in light mode" width="100%" />
 </details>
 
 ---
 
 ## Features
 
-- **⚡ Two Ways to Capture Context**
-  - **Quick Note Popup**: Jot down why you opened the active tab, pick tags (`#work`, `#dev`, `#read`, `#buy`, `#idea` or custom), and undo mistakes within 4 seconds before auto-close.
-  - **Floating AI Save Button**: Injected unobtrusively into pages (`content.js`). One click sends the title + a 500-character page snippet + your recent tab history to **Gemini 2.5 Flash** to infer a concise 5-word action goal.
-- **🧩 Living Glassmorphism Dashboard**
-  - Animated gradient blobs behind frosted-glass cards with synced **Dark / Light** theme support.
-  - Instant full-text search across notes, page titles, domains, and `#tags`, plus clickable tag filter pills and sorting (`newest`, `oldest`, `domain`, `note`).
-  - Inline editing for both notes and tags.
-- **🔒 PIN-Protected Graveyard**
-  - Closed or archived tabs move automatically to the Graveyard, guarded by a 4-digit PIN hashed with salted `SHA-256` (`crypto.subtle`). Restore any tab in one click or delete it permanently.
-- **⏰ 2-Day Stale Tab Reminders**
-  - Background worker checks every 30 minutes for active tabs older than 48 hours and fires a native notification with **Keep (Snooze 24h)** and **Archive** actions.
-- **💾 Offline-First + JSON Backup**
-  - Automatically falls back to `chrome.storage.local` whenever the local Python backend isn't running, plus one-click JSON export and import.
-
----
+| Capability | What it does |
+|---|---|
+| **Manual intent capture** | Save a note for the active tab, add preset or custom tags, and undo an accidental save. |
+| **AI intent inference** | Use an in-page floating button to generate a short action-oriented note with Gemini 2.5 Flash. |
+| **Searchable workspace** | Filter saved tabs by notes, titles, domains or tags; sort and edit entries inline. |
+| **Tab lifecycle management** | Archive saved tabs when closed or manually archived; reopen or permanently remove archived entries. |
+| **Stale-tab reminders** | Surface eligible saved tabs after 48 hours, with a 24-hour snooze or archive action. Requires the local backend. |
+| **Local storage fallback** | Retain manual notes and basic management when the backend is unavailable. |
+| **Portable backups** | Export and import saved entries using JSON. |
+| **Personalized interface** | Glassmorphism cards, animated gradients, and shared light/dark theme preferences. |
 
 ## Architecture
 
-### System Overview
+TabNote consists of a Manifest V3 browser extension, a local FastAPI service, and an optional cloud AI integration. The extension handles browser events and user interaction; the backend owns SQLite-backed tab records and AI-assisted intent generation.
 
 ```mermaid
 flowchart LR
-    subgraph EXT["Chrome Extension (Manifest V3)"]
-        P["Popup UI\npopup.html / popup.js"]
-        C["Floating AI Button\ncontent.js / content.css"]
-        D["Dashboard\ndashboard.html / dashboard.js"]
-        G["PIN-Locked Graveyard\ngraveyard.html / graveyard_lock.js"]
-        SW["Service Worker\nbackground.js"]
-        LS[("chrome.storage.local\nOffline Fallback")]
+    subgraph EXT["Chrome Extension · Manifest V3"]
+        P["Quick Note popup"]
+        C["Page content script"]
+        D["Dashboard"]
+        G["PIN-gated Graveyard"]
+        SW["Background service worker"]
+        LS[("Chrome local storage")]
+        P -->|"Manual save / undo"| SW
+        C -->|"AI save request"| SW
     end
 
-    subgraph BE["Local Backend (Python)"]
-        API["FastAPI Server\nlocalhost:8000"]
-        DB[("SQLite\ntabnote.db")]
-        AI["Gemini 2.5 Flash\nIntent Inference"]
+    subgraph LOCAL["Local backend · localhost:8000"]
+        API["FastAPI"]
+        DB[("SQLite · SQLAlchemy")]
+        API --> DB
     end
 
-    P -->|"saveTab / undoSaveTab"| SW
-    C -->|"autoSaveTab + snippet"| SW
-    SW -->|"REST API"| API
-    SW -.->|"fallback if offline"| LS
-    D -->|"fetch / edit / export / import"| API
-    D -.->|"fallback"| LS
-    G -->|"fetch / restore / delete"| API
-    G -.->|"fallback"| LS
-    API --> DB
-    API -->|"recent context + snippet"| AI
+    AI["Gemini 2.5 Flash · Cloud API"]
+    SW -->|"REST requests"| API
+    SW -->|"Local copies / manual fallback"| LS
+    D -->|"Read / edit / backup"| API
+    G -->|"Read / restore / delete"| API
+    D -.->|"Local fallback"| LS
+    G -.->|"Local fallback"| LS
+    API -->|"AI-save prompt"| AI
+    AI -->|"Inferred intent"| API
 ```
 
-### Tab Lifecycle
+### AI intent inference
+
+AI saving is explicitly triggered by the user. The floating content-script button collects the page title, URL and up to 500 characters of visible page text. The backend adds context from up to ten recently saved records, excluding the current URL from the prompt history.
+
+```mermaid
+flowchart TD
+    A["Click AI Save"] --> B["Collect title, URL and page snippet"]
+    B --> C["FastAPI: retrieve recent saved context"]
+    C --> D["Few-shot prompt: infer purpose, not page topic"]
+    D --> E{"Gemini response available?"}
+    E -->|Yes| F["Use generated intent"]
+    E -->|No| G["Use page title or default note"]
+    F --> H["Persist tab record"]
+    G --> H
+```
+
+The prompt requests an action verb and a specific goal in no more than five words. This is a generation instruction, not a guaranteed output constraint.
+
+| Page title | Illustrative intent |
+|---|---|
+| Python decorators explained | Learn decorators |
+| Stack Overflow discussion | Fix this bug |
+| GitHub repository | Explore this repo |
+
+These are prompt examples, not benchmark results.
+
+### Tab lifecycle
 
 ```mermaid
 flowchart LR
-    A["Open New Tab\nBadge: !"] -->|"Quick Note or AI Save"| B["Active Dashboard\nTagged & Searchable"]
-    B -->|"After 48h active"| C{"Reminder Notification"}
-    C -->|"Keep (Snooze 24h)"| B
-    C -->|"Archive or Close Tab"| D["Sealed Graveyard\nSHA-256 PIN Lock"]
-    D -->|"Restore"| B
-    D -->|"Delete"| E["Removed"]
+    A["Open tab"] -->|"Save intent"| B["Active saved record"]
+    B -->|"Close or archive"| D["Graveyard"]
+    B -->|"Eligible after 48h"| C{"Reminder"}
+    C -->|"Keep / snooze 24h"| B
+    C -->|"Archive"| D
+    D -->|"Restore and reopen"| B
+    D -->|"Delete"| E["Removed record"]
 ```
+
+### Engineering choices
+
+- **Event-driven extension:** Chrome tab events and runtime messages connect the popup, injected content script and background worker.
+- **Local persistence:** SQLAlchemy manages tab records in SQLite. Chrome local storage maintains extension-side copies and supports manual fallback.
+- **Modular implementation:** Shared JavaScript helpers cover tags, sorting, theme settings and escaping. FastAPI uses a lifespan hook to initialize its database.
+- **Resilient AI calls:** The backend falls back to a title-derived note if the Gemini request fails. If the backend itself is unavailable, use manual capture instead.
 
 ---
 
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Browser extension | Chrome Manifest V3, JavaScript, HTML, CSS, Chrome APIs |
+| Backend | Python, FastAPI, Pydantic, Uvicorn |
+| Database | SQLite, SQLAlchemy |
+| AI | Google GenAI SDK, Gemini 2.5 Flash, few-shot prompting |
+| Local storage and PIN | Chrome Storage API, Web Crypto SHA-256 |
+| Packaging | Bash, ZIP, manifest and icon validation |
+
 ## Quick Start
 
-### 1. Load the Chrome Extension
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/NehalAjmal/tabnote.git
-   cd tabnote
-   ```
-2. Open `chrome://extensions` in Chrome, Brave, or Edge.
-3. Enable **Developer mode** (top right) → click **Load unpacked** → select the `extension/` folder.
+### 1. Load the extension
 
-> The extension works right away using `chrome.storage.local`. Boot the backend below to unlock **Gemini AI auto-save**, **SQLite persistence**, and **48h reminder tracking**.
+```bash
+git clone https://github.com/NehalAjmal/tabnote.git
+cd tabnote
+```
 
-### 2. Start the Local Backend
+1. Open your browser's extensions page: `chrome://extensions`, `brave://extensions`, or `edge://extensions`.
+2. Enable **Developer mode**.
+3. Select **Load unpacked**, then choose the `extension/` directory inside the cloned repository.
+4. Pin TabNote to your toolbar and save a manual note.
+
+Manual capture can work without starting Python. AI save and backend-driven reminders require the service below. Chrome is the primary target; compatibility with other Chromium browsers may vary.
+
+### 2. Start the local backend
+
+Use a Python environment compatible with the pinned dependencies in `backend/requirements.txt`.
+
+**macOS / Linux**
+
 ```bash
 cd backend
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-
 cp .env.example .env
-# Add your Gemini API key from https://aistudio.google.com/apikey to .env
-
-uvicorn main:app --reload
 ```
-Interactive API docs are available at `http://localhost:8000/docs` while running.
 
----
+**Windows (PowerShell)**
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Add a Gemini API key to `backend/.env` if you want AI-generated notes:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+```
+
+Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey). Do not commit the real `.env` file.
+
+From `backend/`, start the service:
+
+```bash
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+The database is initialized on startup. Keep the service running while using backend-backed features.
+
+| Local resource | URL |
+|---|---|
+| API | http://localhost:8000 |
+| Health check | http://localhost:8000/health |
+| Interactive API documentation | http://localhost:8000/docs |
 
 ## API Overview
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `POST` | `/api/tabs` | Save or update a tab note with optional tags |
-| `POST` | `/api/tabs/auto` | Infer tab intent via Gemini 2.5 Flash and save |
-| `GET` | `/api/tabs?status=active` | List active (or archived) tabs |
-| `PUT` | `/api/tabs/{tab_id}` | Edit note, tags, status, or reminder timestamp |
+| `GET` | `/health` | Check backend availability |
+| `POST` | `/api/tabs` | Save or update a manual intent note |
+| `POST` | `/api/tabs/auto` | Generate and save an AI-assisted intent note |
+| `GET` | `/api/tabs?status=active` | List active or archived records |
+| `GET` | `/api/tabs/{tab_id}` | Retrieve a saved record |
+| `PUT` | `/api/tabs/{tab_id}` | Edit notes, tags, status or reminder timestamp |
 | `DELETE` | `/api/tabs/{tab_id}` | Archive (`?archive=true`) or permanently delete |
-| `GET` | `/api/tabs/export` | Export all active and archived tabs as JSON |
-| `POST` | `/api/tabs/import` | Upsert tabs from a JSON backup |
-| `GET` | `/api/graveyard` | List archived tabs |
-| `POST` | `/api/graveyard/restore/{tab_id}` | Restore an archived tab back to active |
-| `GET` | `/api/reminders/due` | Fetch active tabs ≥ 2 days old (respecting snooze) |
-| `POST` | `/api/reminders/snooze/{tab_id}` | Snooze reminder by `hours` (default `24`) |
+| `GET` | `/api/tabs/export` | Export backend records as JSON |
+| `POST` | `/api/tabs/import` | Upsert records from a JSON backup |
+| `GET` | `/api/graveyard` | List archived records |
+| `POST` | `/api/graveyard/restore/{tab_id}` | Restore an archived record |
+| `DELETE` | `/api/graveyard/{tab_id}` | Permanently delete an archived record |
+| `GET` | `/api/reminders/due` | Retrieve eligible reminder records |
+| `POST` | `/api/reminders/snooze/{tab_id}` | Defer a reminder (24 hours by default) |
 
----
+Example manual save, with a synthetic test record:
+
+```bash
+curl -X POST http://localhost:8000/api/tabs \
+  -H 'Content-Type: application/json' \
+  -d '{"tab_id":"demo-1","url":"https://example.com","title":"Example","reason":"Review reference","tags":["read"]}'
+```
+
+This command creates a record in the local database. Use a disposable development database when experimenting.
+
+## Privacy and Limitations
+
+TabNote is designed as a personal, local-first workspace with optional AI assistance. Its current safeguards and boundaries are important:
+
+- **Cloud AI:** AI saving sends the current page title and text snippet, plus recent saved titles (or URLs when titles are missing) and intent notes, to Gemini. Avoid using AI Save on confidential or sensitive pages.
+- **Browser permissions:** The content script runs on supported web pages to display the floating save button. Page text is collected by that button when clicked.
+- **Archive PIN:** The four-digit PIN is stored as a SHA-256 hash with a fixed salt and gates the Graveyard UI. It is not database encryption, server-side authentication, or strong protection from someone with access to local files or browser storage.
+- **Local API:** The service is intended for a trusted local machine. It does not implement a multi-user authentication system. Keep it bound to loopback rather than exposing it publicly.
+- **Offline behavior:** Manual saving and local fallback are supported. Backend-first reads and local copies are not a complete bidirectional synchronization system; offline edits may require a JSON backup/import to reconcile.
+- **Reminders:** The service worker attempts checks every 30 minutes while active and on browser startup. Manifest V3 workers can suspend, so exact background delivery is not guaranteed.
+- **Backups:** Exported JSON is readable data. Treat it as personal information.
+
+## Development and Validation
+
+Suggested smoke checks before packaging a change:
+
+- Verify the backend responds at `/health` and its API documentation loads.
+- Save, edit, search, archive, restore and delete a disposable note.
+- Stop the backend and verify manual save and local fallback.
+- Verify AI Save with a non-sensitive page and a configured API key.
+- Test the PIN lock, JSON export/import, both themes, and reminder actions.
+- Reload the unpacked extension after modifying its source.
+
+These are manual verification steps, not a claim of an automated test suite or a completed cross-browser compatibility certification.
 
 ## Chrome Web Store Packaging
 
-Validate `manifest.json`, icons, and build a clean store-ready `.zip` into `dist/`:
+On a shell with Python 3 and `zip` installed:
 
 ```bash
 chmod +x scripts/package_extension.sh
 ./scripts/package_extension.sh
 ```
 
----
+The script checks the Manifest V3 configuration and icon files, then packages the extension into:
+
+```text
+dist/tabnote-extension-v2.4.0.zip
+```
+
+This is an extension-only packaging artifact. The optional Python backend is run separately. Packaging does not mean the extension has been published or approved by the Chrome Web Store.
 
 ## Project Structure
 
 ```text
 tabnote/
-├── assets/                   # README UI screenshots
+├── assets/                   # README screenshots
 ├── backend/
-│   ├── main.py               # FastAPI endpoints, Gemini AI prompt, CORS & lifespan
-│   ├── models.py             # SQLAlchemy Tab model
-│   ├── database.py           # SQLite engine & session setup
+│   ├── main.py               # REST API, AI prompts, CORS and lifespan
+│   ├── models.py             # SQLAlchemy tab model
+│   ├── database.py           # SQLite connection and session lifecycle
 │   ├── requirements.txt      # Pinned Python dependencies
-│   └── .env.example          # Environment variable template
+│   └── .env.example          # Environment template
 ├── extension/
-│   ├── manifest.json         # Chrome MV3 manifest (v2.4.0)
-│   ├── background.js         # Service worker: tab lifecycle, storage sync, reminders
-│   ├── content.js / .css     # Floating AI save button injected on pages
-│   ├── popup.html / .js      # Quick note popup with tags & undo toast
-│   ├── dashboard.html / .js  # Active tabs grid, search, sort, export/import, theme
-│   ├── graveyard.html / .js  # Archived tabs view
-│   ├── graveyard_lock.js     # SHA-256 salted 4-digit PIN lock
-│   ├── utils.js              # Shared helpers (tags, sorting, theme, escaping)
-│   └── icons/                # Extension & toolbar PNG icons (16/48/128)
+│   ├── manifest.json         # Manifest V3 configuration
+│   ├── background.js         # Browser events, messaging and reminders
+│   ├── content.js / .css     # In-page AI Save button
+│   ├── popup.html / .js      # Manual intent capture
+│   ├── dashboard.html / .js  # Saved notes, search, tags and backup
+│   ├── graveyard.html / .js  # Archive management
+│   ├── graveyard_lock.js     # PIN-gated archive UI
+│   ├── utils.js              # Shared helpers
+│   └── icons/                # Toolbar and extension icons
 └── scripts/
-    └── package_extension.sh  # Manifest validation & Web Store zip packager
+    └── package_extension.sh  # Extension packaging
 ```
 
 ---
 
 <div align="center">
-  Built with ♥ by <a href="https://github.com/NehalAjmal">Nehal Ajmal</a> · © 2026
+
+Built by <a href="https://github.com/NehalAjmal">Nehal Ajmal</a> · Personal project · 2026
+
+<i>Remember the intention, not just the address.</i>
+
 </div>
